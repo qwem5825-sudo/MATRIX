@@ -145,7 +145,7 @@ class MainActivity : Activity() {
             listOf("7", "8", "9", "×", "÷"),
             listOf("4", "5", "6", "+", "−"),
             listOf("1", "2", "3", "(", ")"),
-            listOf("0", ".", "Ans", "DEG", "=")
+            listOf("±", "0", ".", "Ans", "DEG", "=")
         )
         keys.forEach { row ->
             val line = LinearLayout(this).apply {
@@ -248,8 +248,14 @@ class MainActivity : Activity() {
     private fun insertText(value: String) = insertTemplate(value, value.length)
 
     private fun insertTemplate(template: String, cursorOffset: Int) {
-        if (justEvaluated && template.firstOrNull()?.let { it.isDigit() || it == '.' || it.isLetter() } == true) {
-            replaceInput("", 0)
+        if (justEvaluated) {
+            val first = template.firstOrNull()
+            if (first in listOf('+', '-', '*', '/', '^')) {
+                val previousAnswer = formatter.format(answer)
+                replaceInput(previousAnswer, previousAnswer.length)
+            } else if (first?.let { it.isDigit() || it == '.' || it.isLetter() } == true) {
+                replaceInput("", 0)
+            }
             justEvaluated = false
         }
         val start = inputField.selectionStart.coerceAtLeast(0).coerceAtMost(input.length)
@@ -307,7 +313,14 @@ class MainActivity : Activity() {
             val numerator = (value * denominator).roundToLong()
             val candidate = numerator.toDouble() / denominator
             if (abs(candidate - value) <= 1e-10 * maxOf(1.0, abs(value))) {
-                return if (denominator == 1L) numerator.toString() else "$numerator/$denominator"
+                if (denominator == 1L) return numerator.toString()
+                val sign = if (numerator < 0L) "-" else ""
+                val magnitude = kotlin.math.abs(numerator)
+                val whole = magnitude / denominator
+                val remainder = magnitude % denominator
+                return if (whole == 0L) "$sign$remainder/$denominator"
+                else if (remainder == 0L) "$sign$whole"
+                else "$sign$whole $remainder/$denominator"
             }
         }
         return null
