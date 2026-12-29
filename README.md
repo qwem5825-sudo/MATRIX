@@ -1,0 +1,33 @@
+# MATRIX
+
+MATRIX is an offline-first scientific calculator for Android, built around a tactile, physical-calculator experience.
+
+## Product direction
+- Premium black-and-gold instrument-inspired interface.
+- Responsive raised keypad with press feedback.
+- Scientific expression entry with parentheses, powers, roots, trigonometry and logarithms.
+- Local calculation flow; no account or network permission required.
+
+## Build
+Open this repository in Android Studio with JDK 17 and Android SDK 35, then run the app configuration.
+
+    ./gradlew assembleDebug
+
+The first Gradle build requires internet access to resolve the Android Gradle Plugin. Calculations run locally after installation.
+
+## Current status
+This commit establishes the native Android foundation, tactile calculator shell, and first scientific expression engine. Advanced modes are planned, not yet complete.
+
+## Roadmap — exactly 10 development batches
+1. Android foundation, tactile calculator shell, expression engine, and basic scientific operations.
+2. Editing cursor, expression templates, fractions, roots, powers, and richer display rendering.
+3. Equation, inequality, polynomial, and numerical solver modes.
+4. Matrix, vector, complex-number, and Base-N modes.
+5. Statistics, distributions, probability, and regression.
+6. Tables, graphing, and spreadsheet workspace.
+7. Financial, unit-conversion, constants, and measurement tools.
+8. Engineering, electronics, mechanics, and physics toolsets.
+9. Persistent history, memory registers, accessibility, haptics, and sound preferences.
+10. Integration, performance, localization, release packaging, and final verification.
+
+A feature is marked complete only after implementation and verification.
