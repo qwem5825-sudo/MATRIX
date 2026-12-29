@@ -375,6 +375,11 @@ class MainActivity : Activity() {
     }
 
     private fun toggleSignAtCursor() {
+        if (justEvaluated) {
+            val previousAnswer = formatter.format(answer)
+            replaceInput(previousAnswer, previousAnswer.length)
+            justEvaluated = false
+        }
         val start = inputField.selectionStart.coerceIn(0, input.length)
         val end = inputField.selectionEnd.coerceIn(start, input.length)
         if (start != end) {
@@ -439,14 +444,16 @@ class MainActivity : Activity() {
                     3 -> showSolverForm("Linear inequality  •  ax + b relation 0", listOf("a", "b", "Relation: <, <=, >, >=")) { v ->
                         val interval = SolverEngine.solveLinearInequality(v[0].toDouble(), v[1].toDouble(), v[2].trim())
                             ?: return@showSolverForm "The inequality is false for every real number"
-                        if (interval.lower == null) "Solution: (-∞, ${formatResult(interval.upper ?: 0.0)}${if (interval.upperInclusive) "]" else ")"}"
+                        if (interval.lower == null && interval.upper == null) "Solution: all real numbers"
+                        else if (interval.lower == null) "Solution: (-∞, ${formatResult(interval.upper ?: 0.0)}${if (interval.upperInclusive) "]" else ")"}"
                         else if (interval.upper == null) "Solution: ${if (interval.lowerInclusive) "[" else "("}${formatResult(interval.lower)}, ∞)"
                         else "Solution: ${if (interval.lowerInclusive) "[" else "("}${formatResult(interval.lower)}, ${formatResult(interval.upper)}${if (interval.upperInclusive) "]" else ")"}"
                     }
                     4 -> showSolverForm("Polynomial real roots", listOf("Coefficients, highest degree first (e.g. 1,-6,11,-6)")) { v ->
                         val coefficients = v[0].split(",").map { it.trim().toDouble() }
                         val roots = PolynomialSolver.realRoots(coefficients)
-                        if (roots.isEmpty()) "No real roots found" else roots.mapIndexed { i, x ->
+                        if (coefficients.all { it == 0.0 }) "Every real number is a root"
+                        else if (roots.isEmpty()) "No real roots found" else roots.mapIndexed { i, x ->
                             "x${i + 1} = ${formatResult(x)}"
                         }.joinToString("\n")
                     }
