@@ -59,6 +59,11 @@ class CalculatorEngineTest {
         assertEquals(15.0, CalculatorEngine.evaluate("x^2+2*x", variables = mapOf("x" to 3.0)), 1e-10)
     }
 
+    @Test fun supportsCubeRootsIncludingNegativeValues() {
+        assertEquals(3.0, CalculatorEngine.evaluate("cbrt(27)"), 1e-10)
+        assertEquals(-2.0, CalculatorEngine.evaluate("cbrt(-8)"), 1e-10)
+    }
+
     @Test fun supportsNestedScientificExpressions() {
         assertEquals(3.0, CalculatorEngine.evaluate("sqrt(9)+log(100)-2"), 1e-10)
     }
