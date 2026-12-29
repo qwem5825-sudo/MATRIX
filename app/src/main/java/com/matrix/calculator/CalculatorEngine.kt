@@ -37,11 +37,11 @@ object CalculatorEngine {
             }
         }
         private fun parseMulDiv(): Double {
-            var value = parsePower()
+            var value = parseUnary()
             while (true) value = when {
-                consume('*') || consume('×') -> value * parsePower()
+                consume('*') || consume('×') -> value * parseUnary()
                 consume('/') || consume('÷') -> {
-                    val divisor = parsePower()
+                    val divisor = parseUnary()
                     if (divisor == 0.0) throw ArithmeticException("Cannot divide by zero")
                     value / divisor
                 }
@@ -49,13 +49,13 @@ object CalculatorEngine {
             }
         }
         private fun parsePower(): Double {
-            val base = parseUnary()
-            return if (consume('^')) base.pow(parsePower()) else base
+            val base = parsePrimary()
+            return if (consume('^')) base.pow(parseUnary()) else base
         }
         private fun parseUnary(): Double = when {
             consume('+') -> parseUnary()
             consume('-') -> -parseUnary()
-            else -> parsePrimary()
+            else -> parsePower()
         }
         private fun parsePrimary(): Double {
             if (consume('(')) {
