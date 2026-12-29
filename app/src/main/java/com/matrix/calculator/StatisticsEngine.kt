@@ -83,8 +83,26 @@ object StatisticsEngine {
     }
 
     fun binomialCdf(n: Int, k: Int, p: Double): Double {
-        require(k in 0..n) { "Require 0 ≤ k ≤ n" }
-        return (0..k).sumOf { binomialProbability(n, it, p) }.coerceIn(0.0, 1.0)
+        require(n in 0..10000 && k in 0..n && p.isFinite() && p in 0.0..1.0) { "Invalid binomial CDF parameters" }
+        if (p == 0.0) return 1.0
+        if (p == 1.0) return if (k == n) 1.0 else 0.0
+        if (k == n) return 1.0
+        if (k < n / 2) {
+            var term = kotlin.math.exp(n * kotlin.math.ln1p(-p))
+            var sum = term
+            for (i in 0 until k) {
+                term *= (n - i).toDouble() / (i + 1) * p / (1.0 - p)
+                sum += term
+            }
+            return sum.coerceIn(0.0, 1.0)
+        }
+        var term = kotlin.math.exp(n * kotlin.math.ln(p))
+        var upperTail = 0.0
+        for (i in n downTo k + 1) {
+            upperTail += term
+            if (i > 0) term *= i.toDouble() / (n - i + 1) * (1.0 - p) / p
+        }
+        return (1.0 - upperTail).coerceIn(0.0, 1.0)
     }
 
     fun poissonProbability(lambda: Double, k: Int): Double {
