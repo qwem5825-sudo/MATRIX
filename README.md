@@ -16,7 +16,7 @@ Open this repository in Android Studio with JDK 17 and Android SDK 35, then run 
 The first Gradle build requires internet access to resolve the Android Gradle Plugin. Calculations run locally after installation.
 
 ## Current status
-The repository contains a native Android foundation, tactile calculator shell, scientific expression engine, editable cursor-based input, expression templates, mixed-fraction parsing, LCD symbol preview, and local calculation history. Batch 2 is in progress. The current revision passed the GitHub Actions JVM unit-test task, Android debug APK build, and artifact upload. On-device interaction and visual checks remain outstanding. Advanced modes are planned, not yet complete.
+The repository contains a native Android foundation, tactile calculator shell, scientific expression engine, editable cursor-based input, expression templates, mixed-fraction parsing, LCD symbol preview, and local calculation history. Batch 2 remains in progress; the algebra/solver workstream for Batch 3 has now been started. The current revision passed the GitHub Actions JVM unit-test task, Android debug APK build, and artifact upload. On-device interaction and visual checks remain outstanding. Batch 3 initial solver core now includes linear equations, quadratic equations (including complex-root classification), 2×2 linear systems, linear inequalities, and bracketed bisection roots. UI integration, polynomial extensions, derivatives/limits/integration, and broader verification remain pending.
 
 ## Roadmap — exactly 10 development batches
 1. Android foundation, tactile calculator shell, expression engine, and basic scientific operations.
