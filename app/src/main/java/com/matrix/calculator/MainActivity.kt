@@ -489,7 +489,7 @@ class MainActivity : Activity() {
         labels.forEach { label ->
             val field = EditText(this).apply {
                 hint = label
-                singleLine = true
+                setSingleLine(true)
                 textSize = 15f
                 setTextColor(Color.WHITE)
                 setHintTextColor(Color.LTGRAY)
