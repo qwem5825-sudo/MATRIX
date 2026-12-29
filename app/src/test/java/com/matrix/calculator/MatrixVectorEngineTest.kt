@@ -30,6 +30,14 @@ class MatrixVectorEngineTest {
         assertEquals(NumericMatrix.parse("-4,-4;-4,-4"), a - b)
     }
 
+    @Test fun handlesWellScaledSmallMatricesWithoutAbsolutePivotCutoff() {
+        val matrix = NumericMatrix.parse("1e-20,0;0,2e-20")
+        assertEquals(2e-40, matrix.determinant(), 1e-50)
+        val inverse = matrix.inverse()
+        assertEquals(1e20, inverse.rows[0][0], 1e8)
+        assertEquals(5e19, inverse.rows[1][1], 1e8)
+    }
+
     @Test fun computesVectorProductsAndAngles() {
         assertEquals(32.0, VectorEngine.dot(listOf(1.0,2.0,3.0), listOf(4.0,5.0,6.0)), 1e-10)
         assertEquals(listOf(-3.0,6.0,-3.0), VectorEngine.cross(listOf(1.0,2.0,3.0), listOf(4.0,5.0,6.0)))
