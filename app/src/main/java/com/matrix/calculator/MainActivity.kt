@@ -576,31 +576,33 @@ class MainActivity : Activity() {
     }
 
     private fun showMatrixVectorHub() {
-        val options = arrayOf("Matrix determinant", "Matrix inverse", "Matrix transpose", "Matrix multiplication", "Vector magnitude", "Vector dot product", "Vector cross product", "Vector angle")
+        val options = arrayOf("Matrix addition", "Matrix subtraction", "Matrix multiplication", "Matrix determinant", "Matrix inverse", "Matrix transpose", "Vector magnitude", "Vector dot product", "Vector cross product", "Vector angle")
         AlertDialog.Builder(this).setTitle("MATRIX & VECTOR LAB").setItems(options) { _, which ->
             when (which) {
-                0 -> showToolForm("Matrix determinant", listOf("Matrix rows; columns separated by commas")) { v ->
+                0, 1, 2 -> showToolForm("Matrix operation", listOf("Matrix A (e.g. 1,2;3,4)", "Matrix B (e.g. 5,6;7,8)")) { v ->
+                    val a = NumericMatrix.parse(v[0]); val b = NumericMatrix.parse(v[1])
+                    val answer = when (which) { 0 -> a + b; 1 -> a - b; else -> a * b }
+                    answer.rows.joinToString("\n") { row -> row.joinToString("   ") { formatResult(it) } }
+                }
+                3 -> showToolForm("Matrix determinant", listOf("Matrix A (rows separated by ;, columns by commas)")) { v ->
                     "det(A) = ${formatResult(NumericMatrix.parse(v[0]).determinant())}"
                 }
-                1 -> showToolForm("Matrix inverse", listOf("Matrix rows; columns separated by commas")) { v ->
-                    NumericMatrix.parse(v[0]).inverse().rows.joinToString("\n") { it.joinToString("   ") { n -> formatResult(n) } }
+                4 -> showToolForm("Matrix inverse", listOf("Matrix A (e.g. 1,2;3,4)")) { v ->
+                    NumericMatrix.parse(v[0]).inverse().rows.joinToString("\n") { row -> row.joinToString("   ") { formatResult(it) } }
                 }
-                2 -> showToolForm("Matrix transpose", listOf("Matrix rows; columns separated by commas")) { v ->
-                    NumericMatrix.parse(v[0]).transpose().rows.joinToString("\n") { it.joinToString("   ") { n -> formatResult(n) } }
+                5 -> showToolForm("Matrix transpose", listOf("Matrix A (e.g. 1,2;3,4)")) { v ->
+                    NumericMatrix.parse(v[0]).transpose().rows.joinToString("\n") { row -> row.joinToString("   ") { formatResult(it) } }
                 }
-                3 -> showToolForm("Matrix multiplication", listOf("Matrix A (e.g. 1,2;3,4)", "Matrix B (e.g. 5,6;7,8)")) { v ->
-                    (NumericMatrix.parse(v[0]) * NumericMatrix.parse(v[1])).rows.joinToString("\n") { it.joinToString("   ") { n -> formatResult(n) } }
-                }
-                4 -> showToolForm("Vector magnitude", listOf("Components (e.g. 3,4,5)")) { v ->
+                6 -> showToolForm("Vector magnitude", listOf("Components (e.g. 3,4,5)")) { v ->
                     "|A| = ${formatResult(VectorEngine.magnitude(VectorEngine.parse(v[0])))}"
                 }
-                5 -> showToolForm("Vector dot product", listOf("Vector A", "Vector B")) { v ->
+                7 -> showToolForm("Vector dot product", listOf("Vector A", "Vector B")) { v ->
                     "A · B = ${formatResult(VectorEngine.dot(VectorEngine.parse(v[0]), VectorEngine.parse(v[1])))}"
                 }
-                6 -> showToolForm("Vector cross product", listOf("3D vector A", "3D vector B")) { v ->
+                8 -> showToolForm("Vector cross product", listOf("3D vector A", "3D vector B")) { v ->
                     "A × B = ${VectorEngine.cross(VectorEngine.parse(v[0]), VectorEngine.parse(v[1])).joinToString(", ") { formatResult(it) }}"
                 }
-                7 -> showToolForm("Vector angle", listOf("Vector A", "Vector B")) { v ->
+                9 -> showToolForm("Vector angle", listOf("Vector A", "Vector B")) { v ->
                     "θ = ${formatResult(VectorEngine.angleDegrees(VectorEngine.parse(v[0]), VectorEngine.parse(v[1])))}°"
                 }
             }
@@ -627,7 +629,7 @@ class MainActivity : Activity() {
             when (which) {
                 0 -> showToolForm("Data list • comma separated", listOf("Values (e.g. 2,4,4,6,8)")) { v ->
                     val s = StatisticsEngine.summarize(StatisticsEngine.parseList(v[0]))
-                    "n = ${s.count}\nΣx = ${formatResult(s.sum)}\nMean = ${formatResult(s.mean)}\nMedian = ${formatResult(s.median)}\nMode = ${if (s.modes.isEmpty()) "none" else s.modes.joinToString()}\nMin / Max = ${formatResult(s.minimum)} / ${formatResult(s.maximum)}\nPopulation variance = ${formatResult(s.populationVariance)}\nSample variance = ${if (s.sampleVariance.isNaN()) "undefined" else formatResult(s.sampleVariance)}\nPopulation σ = ${formatResult(s.populationStdDev)}\nSample s = ${if (s.sampleStdDev.isNaN()) "undefined" else formatResult(s.sampleStdDev)}"
+                    "n = ${s.count}\nΣx = ${formatResult(s.sum)}\nMean = ${formatResult(s.mean)}\nMedian = ${formatResult(s.median)}\nMode = ${if (s.modes.isEmpty()) "none" else s.modes.joinToString()}\nMin / Max = ${formatResult(s.minimum)} / ${formatResult(s.maximum)}\nQ1 = ${formatResult(s.firstQuartile)}\nQ3 = ${formatResult(s.thirdQuartile)}\nPopulation variance = ${formatResult(s.populationVariance)}\nSample variance = ${if (s.sampleVariance.isNaN()) "undefined" else formatResult(s.sampleVariance)}\nPopulation σ = ${formatResult(s.populationStdDev)}\nSample s = ${if (s.sampleStdDev.isNaN()) "undefined" else formatResult(s.sampleStdDev)}"
                 }
                 1 -> showToolForm("Least-squares regression", listOf("X values", "Y values (paired, same count)")) { v ->
                     val r = StatisticsEngine.regression(StatisticsEngine.parseList(v[0]), StatisticsEngine.parseList(v[1]))
