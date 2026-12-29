@@ -19,19 +19,18 @@ object NumberBaseEngine {
     fun bitwise(a: String, b: String, radix: Int, operation: String, width: Int = 32): BigInteger {
         require(width in 1..4096) { "Bit width must be between 1 and 4096" }
         val left = parse(a, radix)
-        val right = parse(b, radix)
         return when (operation.uppercase()) {
-            "AND" -> left.and(right)
-            "OR" -> left.or(right)
-            "XOR" -> left.xor(right)
+            "AND" -> left.and(parse(b, radix))
+            "OR" -> left.or(parse(b, radix))
+            "XOR" -> left.xor(parse(b, radix))
             "NOT" -> left.not().and(BigInteger.ONE.shiftLeft(width).subtract(BigInteger.ONE))
             "SHL" -> {
-                val shift = right.intValueExact()
+                val shift = parse(b, radix).intValueExact()
                 require(shift in 0..width) { "Shift amount must be between 0 and the configured bit width" }
                 left.shiftLeft(shift)
             }
             "SHR" -> {
-                val shift = right.intValueExact()
+                val shift = parse(b, radix).intValueExact()
                 require(shift in 0..width) { "Shift amount must be between 0 and the configured bit width" }
                 left.shiftRight(shift)
             }
