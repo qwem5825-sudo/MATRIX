@@ -33,9 +33,12 @@ object CalculusEngine {
         }
         var left = Double.NaN
         var right = Double.NaN
+        var previousLeft = Double.NaN
+        var previousRight = Double.NaN
         var previous = Double.NaN
         var current = Double.NaN
         var h = initialStep * max(1.0, abs(at))
+        require(h.isFinite() && at - h != at && at + h != at) { "Limit step is outside numeric precision" }
         repeat(iterations) {
             if (direction != LimitDirection.RIGHT) left = evaluate(expression, at - h, angleMode)
             if (direction != LimitDirection.LEFT) right = evaluate(expression, at + h, angleMode)
@@ -44,22 +47,26 @@ object CalculusEngine {
                 LimitDirection.RIGHT -> right
                 LimitDirection.BOTH -> (left + right) / 2.0
             }
-            if (direction == LimitDirection.BOTH) {
+            if (direction == LimitDirection.BOTH && previousLeft.isFinite() && previousRight.isFinite()) {
                 val scale = max(1.0, max(abs(left), abs(right)))
-                if (abs(left - right) <= 1e-7 * scale) return finite(current)
-            } else if (previous.isFinite() &&
+                val sidesAgree = abs(left - right) <= 1e-7 * scale
+                val leftSettled = abs(left - previousLeft) <= 1e-7 * max(1.0, abs(left))
+                val rightSettled = abs(right - previousRight) <= 1e-7 * max(1.0, abs(right))
+                if (sidesAgree && leftSettled && rightSettled) return finite(current)
+            } else if (direction != LimitDirection.BOTH && previous.isFinite() &&
                 abs(current - previous) <= 1e-8 * max(1.0, abs(current))) {
                 return finite(current)
             }
+            previousLeft = left
+            previousRight = right
             previous = current
             h /= 2.0
-        }
-        if (direction == LimitDirection.BOTH) {
-            require(abs(left - right) <= 1e-4 * max(1.0, max(abs(left), abs(right)))) {
-                "Two-sided limit does not agree"
+            require(h > 0.0 && (at - h != at || direction == LimitDirection.RIGHT) &&
+                (at + h != at || direction == LimitDirection.LEFT)) {
+                "Limit step reached floating-point precision"
             }
         }
-        return finite(current)
+        throw ArithmeticException("Limit did not converge within $iterations iterations")
     }
 
     fun integrate(
@@ -73,18 +80,18 @@ object CalculusEngine {
         require(lower.isFinite() && upper.isFinite() && tolerance.isFinite() && tolerance > 0.0) {
             "Invalid integration settings"
         }
-        require(maxIntervals >= 4) { "Too few integration intervals" }
+        require(maxIntervals >= 32) { "At least 32 integration intervals are required" }
         if (lower == upper) return 0.0
         if (lower > upper) return -integrate(expression, upper, lower, angleMode, tolerance, maxIntervals)
         var intervals = 32
         var previous = simpson(expression, lower, upper, intervals, angleMode)
-        while (intervals * 2 <= maxIntervals) {
+        while (intervals <= maxIntervals / 2) {
             intervals *= 2
             val current = simpson(expression, lower, upper, intervals, angleMode)
             if (abs(current - previous) <= tolerance * max(1.0, abs(current))) return finite(current)
             previous = current
         }
-        return finite(previous)
+        throw ArithmeticException("Integration did not converge within $maxIntervals intervals")
     }
 
     private fun simpson(
