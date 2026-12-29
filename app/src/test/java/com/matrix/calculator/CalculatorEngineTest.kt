@@ -64,6 +64,11 @@ class CalculatorEngineTest {
         assertEquals(-2.0, CalculatorEngine.evaluate("cbrt(-8)"), 1e-10)
     }
 
+    @Test fun parsesScientificNotation() {
+        assertEquals(1000.0, CalculatorEngine.evaluate("1e3"), 1e-10)
+        assertEquals(0.0125, CalculatorEngine.evaluate("1.25E-2"), 1e-10)
+    }
+
     @Test fun supportsNestedScientificExpressions() {
         assertEquals(3.0, CalculatorEngine.evaluate("sqrt(9)+log(100)-2"), 1e-10)
     }
