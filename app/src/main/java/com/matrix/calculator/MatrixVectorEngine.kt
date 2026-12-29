@@ -58,7 +58,7 @@ data class NumericMatrix(val rows: List<List<Double>>) {
     fun inverse(): NumericMatrix {
         require(rowCount == columnCount) { "Inverse requires a square matrix" }
         val n = rowCount
-        val a = List(n) { r -> (rows[r] + List(n) { c -> if (r == c) 1.0 else 0.0 }).toMutableList() }
+        val a = List(n) { r -> (rows[r] + List(n) { c -> if (r == c) 1.0 else 0.0 }).toMutableList() }.toMutableList()
         for (col in 0 until n) {
             val pivot = (col until n).maxByOrNull { kotlin.math.abs(a[it][col]) }!!
             require(kotlin.math.abs(a[pivot][col]) > 1e-14) { "Matrix is singular and has no inverse" }
