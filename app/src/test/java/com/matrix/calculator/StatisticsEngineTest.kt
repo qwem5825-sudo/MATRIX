@@ -12,6 +12,8 @@ class StatisticsEngineTest {
         assertEquals(2.0, s.median, 1e-10)
         assertEquals(listOf(2.0), s.modes)
         assertEquals(0.5, s.populationVariance, 1e-10)
+        assertEquals(1.5, s.firstQuartile, 1e-10)
+        assertEquals(2.5, s.thirdQuartile, 1e-10)
     }
 
     @Test fun computesRegressionAndCombinatorics() {
@@ -22,5 +24,9 @@ class StatisticsEngineTest {
         assertEquals("10", StatisticsEngine.combinations(5,2).toString())
         assertEquals("60", StatisticsEngine.permutations(5,3).toString())
         assertTrue(StatisticsEngine.binomialProbability(4,2,0.5) > 0.37)
+        assertEquals(0.6875, StatisticsEngine.binomialCdf(4,2,0.5), 1e-10)
+        assertEquals(Math.exp(-2.0) * 2.0, StatisticsEngine.poissonProbability(2.0,1), 1e-10)
+        assertEquals(0.5, StatisticsEngine.normalCdf(0.0), 1e-7)
+        assertEquals(1.0 / kotlin.math.sqrt(2.0 * Math.PI), StatisticsEngine.normalPdf(0.0), 1e-10)
     }
 }
