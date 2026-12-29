@@ -559,7 +559,7 @@ class MainActivity : Activity() {
             val labels = if (which <= 3) listOf("A real", "A imaginary", "B real", "B imaginary")
                 else if (which == 6) listOf("A real", "A imaginary", "Integer exponent")
                 else listOf("A real", "A imaginary")
-            showToolForm("Complex • ${{operations[which]}", labels) { v ->
+            showToolForm("Complex • ${operations[which]}", labels) { v ->
                 val a = ComplexNumber(v[0].toDouble(), v[1].toDouble())
                 val output = when (which) {
                     0 -> a + ComplexNumber(v[2].toDouble(), v[3].toDouble())
@@ -567,10 +567,10 @@ class MainActivity : Activity() {
                     2 -> a * ComplexNumber(v[2].toDouble(), v[3].toDouble())
                     3 -> a / ComplexNumber(v[2].toDouble(), v[3].toDouble())
                     4 -> a.conjugate()
-                    5 -> return@showToolForm "Magnitude = ${{formatResult(a.magnitude())}"
+                    5 -> return@showToolForm "Magnitude = ${formatResult(a.magnitude())}"
                     else -> a.pow(v[2].toInt())
                 }
-                "Result = $output\n|z| = ${{formatResult(output.magnitude())}\narg(z) = ${{formatResult(output.argumentRadians())} rad"
+                "Result = $output\n|z| = ${formatResult(output.magnitude())}\narg(z) = ${formatResult(output.argumentRadians())} rad"
             }
         }.setNegativeButton("Close", null).show()
     }
@@ -580,7 +580,7 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this).setTitle("MATRIX & VECTOR LAB").setItems(options) { _, which ->
             when (which) {
                 0 -> showToolForm("Matrix determinant", listOf("Matrix rows; columns separated by commas")) { v ->
-                    "det(A) = ${{formatResult(NumericMatrix.parse(v[0]).determinant())}"
+                    "det(A) = ${formatResult(NumericMatrix.parse(v[0]).determinant())}"
                 }
                 1 -> showToolForm("Matrix inverse", listOf("Matrix rows; columns separated by commas")) { v ->
                     NumericMatrix.parse(v[0]).inverse().rows.joinToString("\n") { it.joinToString("   ") { n -> formatResult(n) } }
@@ -592,16 +592,16 @@ class MainActivity : Activity() {
                     (NumericMatrix.parse(v[0]) * NumericMatrix.parse(v[1])).rows.joinToString("\n") { it.joinToString("   ") { n -> formatResult(n) } }
                 }
                 4 -> showToolForm("Vector magnitude", listOf("Components (e.g. 3,4,5)")) { v ->
-                    "|A| = ${{formatResult(VectorEngine.magnitude(VectorEngine.parse(v[0])))}"
+                    "|A| = ${formatResult(VectorEngine.magnitude(VectorEngine.parse(v[0])))}"
                 }
                 5 -> showToolForm("Vector dot product", listOf("Vector A", "Vector B")) { v ->
-                    "A · B = ${{formatResult(VectorEngine.dot(VectorEngine.parse(v[0]), VectorEngine.parse(v[1])))}"
+                    "A · B = ${formatResult(VectorEngine.dot(VectorEngine.parse(v[0]), VectorEngine.parse(v[1])))}"
                 }
                 6 -> showToolForm("Vector cross product", listOf("3D vector A", "3D vector B")) { v ->
-                    "A × B = ${{VectorEngine.cross(VectorEngine.parse(v[0]), VectorEngine.parse(v[1])).joinToString(", ") { formatResult(it) }}"
+                    "A × B = ${VectorEngine.cross(VectorEngine.parse(v[0]), VectorEngine.parse(v[1])).joinToString(", ") { formatResult(it) }}"
                 }
                 7 -> showToolForm("Vector angle", listOf("Vector A", "Vector B")) { v ->
-                    "θ = ${{formatResult(VectorEngine.angleDegrees(VectorEngine.parse(v[0]), VectorEngine.parse(v[1])))}°"
+                    "θ = ${formatResult(VectorEngine.angleDegrees(VectorEngine.parse(v[0]), VectorEngine.parse(v[1])))}°"
                 }
             }
         }.setNegativeButton("Close", null).show()
@@ -612,11 +612,11 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this).setTitle("BASE-N CONVERTER").setItems(options) { _, which ->
             if (which == 0) showToolForm("Convert integer base", listOf("Value", "Source base (2–36)", "Target base (2–36)")) { v ->
                 val converted = NumberBaseEngine.convert(v[0], v[1].toInt(), v[2].toInt())
-                "Result = $converted\nBinary = ${{NumberBaseEngine.convert(v[0], v[1].toInt(), 2)}\nDecimal = ${{NumberBaseEngine.convert(v[0], v[1].toInt(), 10)}\nHex = ${{NumberBaseEngine.convert(v[0], v[1].toInt(), 16)}"
+                "Result = $converted\nBinary = ${NumberBaseEngine.convert(v[0], v[1].toInt(), 2)}\nDecimal = ${NumberBaseEngine.convert(v[0], v[1].toInt(), 10)}\nHex = ${NumberBaseEngine.convert(v[0], v[1].toInt(), 16)}"
             } else showToolForm("Bitwise calculator", listOf("A", "B / shift amount", "Input base (2–36)", "Operation: AND, OR, XOR, NOT, SHL, SHR", "NOT width (bits, default 32)")) { v ->
                 val width = v[4].ifBlank { "32" }.toInt()
                 val value = NumberBaseEngine.bitwise(v[0], v[1], v[2].toInt(), v[3], width)
-                "Decimal = $value\nBinary = ${{value.toString(2)}\nHex = ${{value.toString(16).uppercase()}"
+                "Decimal = $value\nBinary = ${value.toString(2)}\nHex = ${value.toString(16).uppercase()}"
             }
         }.setNegativeButton("Close", null).show()
     }
@@ -627,16 +627,16 @@ class MainActivity : Activity() {
             when (which) {
                 0 -> showToolForm("Data list • comma separated", listOf("Values (e.g. 2,4,4,6,8)")) { v ->
                     val s = StatisticsEngine.summarize(StatisticsEngine.parseList(v[0]))
-                    "n = ${{s.count}\nΣx = ${{formatResult(s.sum)}\nMean = ${{formatResult(s.mean)}\nMedian = ${{formatResult(s.median)}\nMode = ${{if (s.modes.isEmpty()) "none" else s.modes.joinToString()}\nMin / Max = ${{formatResult(s.minimum)} / ${{formatResult(s.maximum)}\nPopulation variance = ${{formatResult(s.populationVariance)}\nSample variance = ${{if (s.sampleVariance.isNaN()) "undefined" else formatResult(s.sampleVariance)}\nPopulation σ = ${{formatResult(s.populationStdDev)}\nSample s = ${{if (s.sampleStdDev.isNaN()) "undefined" else formatResult(s.sampleStdDev)}"
+                    "n = ${s.count}\nΣx = ${formatResult(s.sum)}\nMean = ${formatResult(s.mean)}\nMedian = ${formatResult(s.median)}\nMode = ${if (s.modes.isEmpty()) "none" else s.modes.joinToString()}\nMin / Max = ${formatResult(s.minimum)} / ${formatResult(s.maximum)}\nPopulation variance = ${formatResult(s.populationVariance)}\nSample variance = ${if (s.sampleVariance.isNaN()) "undefined" else formatResult(s.sampleVariance)}\nPopulation σ = ${formatResult(s.populationStdDev)}\nSample s = ${if (s.sampleStdDev.isNaN()) "undefined" else formatResult(s.sampleStdDev)}"
                 }
                 1 -> showToolForm("Least-squares regression", listOf("X values", "Y values (paired, same count)")) { v ->
                     val r = StatisticsEngine.regression(StatisticsEngine.parseList(v[0]), StatisticsEngine.parseList(v[1]))
-                    "y = ${{formatResult(r.slope)}x + ${{formatResult(r.intercept)}\nr = ${{formatResult(r.correlation)}\nR² = ${{formatResult(r.rSquared)}"
+                    "y = ${formatResult(r.slope)}x + ${formatResult(r.intercept)}\nr = ${formatResult(r.correlation)}\nR² = ${formatResult(r.rSquared)}"
                 }
-                2 -> showToolForm("Combinations", listOf("n", "r")) { v -> "nCr = ${{StatisticsEngine.combinations(v[0].toInt(), v[1].toInt())}" }
-                3 -> showToolForm("Permutations", listOf("n", "r")) { v -> "nPr = ${{StatisticsEngine.permutations(v[0].toInt(), v[1].toInt())}" }
+                2 -> showToolForm("Combinations", listOf("n", "r")) { v -> "nCr = ${StatisticsEngine.combinations(v[0].toInt(), v[1].toInt())}" }
+                3 -> showToolForm("Permutations", listOf("n", "r")) { v -> "nPr = ${StatisticsEngine.permutations(v[0].toInt(), v[1].toInt())}" }
                 4 -> showToolForm("Binomial probability", listOf("Trials n", "Successes k", "Probability p (0–1)")) { v ->
-                    "P(X = k) = ${{formatResult(StatisticsEngine.binomialProbability(v[0].toInt(), v[1].toInt(), v[2].toDouble()))}"
+                    "P(X = k) = ${formatResult(StatisticsEngine.binomialProbability(v[0].toInt(), v[1].toInt(), v[2].toDouble()))}"
                 }
             }
         }.setNegativeButton("Close", null).show()
@@ -679,17 +679,17 @@ class MainActivity : Activity() {
         showToolForm("FUNCTION TABLE", listOf("f(x)", "Start x", "End x", "Step")) { v ->
             val rows = DataTableEngine.generate(v[0], v[1].toDouble(), v[2].toDouble(), v[3].toDouble())
             showTableResult(v[0], rows)
-            "Generated ${{rows.size} rows"
+            "Generated ${rows.size} rows"
         }
     }
 
     private fun showTableResult(expression: String, rows: List<DataTableEngine.Row>) {
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(8), dp(14), dp(8)) }
         content.addView(TextView(this).apply {
-            text = "f(x) = $expression\n\n" + rows.joinToString("\n") { "${{formatResult(it.x).padEnd(14)} ${{formatResult(it.y)}" }
+            text = "f(x) = $expression\n\n" + rows.joinToString("\n") { "${formatResult(it.x).padEnd(14)} ${formatResult(it.y)}" }
             setTextColor(Color.WHITE); typeface = Typeface.MONOSPACE; textSize = 13f
         })
-        AlertDialog.Builder(this).setTitle("TABLE • ${{rows.size} ROWS").setView(ScrollView(this).apply { addView(content) })
+        AlertDialog.Builder(this).setTitle("TABLE • ${rows.size} ROWS").setView(ScrollView(this).apply { addView(content) })
             .setNegativeButton("Close", null)
             .setPositiveButton("EXPORT CSV") { _, _ -> requestCsvExport(DataTableEngine.toCsv(rows), "MATRIX-table.csv") }
             .show()
@@ -705,8 +705,8 @@ class MainActivity : Activity() {
         })
         repeat(10) { index ->
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            val x = EditText(this).apply { hint = "X${{index + 1}"; inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED; setTextColor(Color.WHITE); setSingleLine(true) }
-            val y = EditText(this).apply { hint = "Y${{index + 1}"; inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED; setTextColor(Color.WHITE); setSingleLine(true) }
+            val x = EditText(this).apply { hint = "X${index + 1}"; inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED; setTextColor(Color.WHITE); setSingleLine(true) }
+            val y = EditText(this).apply { hint = "Y${index + 1}"; inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or android.text.InputType.TYPE_NUMBER_FLAG_SIGNED; setTextColor(Color.WHITE); setSingleLine(true) }
             row.addView(x, LinearLayout.LayoutParams(0, dp(48), 1f))
             row.addView(y, LinearLayout.LayoutParams(0, dp(48), 1f))
             content.addView(row)
@@ -723,7 +723,7 @@ class MainActivity : Activity() {
                     require(pairs.size >= 2) { "Enter at least two paired rows" }
                     val regression = StatisticsEngine.regression(pairs.map { it.first }, pairs.map { it.second })
                     AlertDialog.Builder(this).setTitle("DATA SUMMARY")
-                        .setMessage("Rows = ${{pairs.size}\nX mean = ${{formatResult(pairs.map { it.first }.average())}\nY mean = ${{formatResult(pairs.map { it.second }.average())}\nRegression slope = ${{formatResult(regression.slope)}\nR² = ${{formatResult(regression.rSquared)}")
+                        .setMessage("Rows = ${pairs.size}\nX mean = ${formatResult(pairs.map { it.first }.average())}\nY mean = ${formatResult(pairs.map { it.second }.average())}\nRegression slope = ${formatResult(regression.slope)}\nR² = ${formatResult(regression.rSquared)}")
                         .setPositiveButton("OK", null).show()
                 }.onFailure { Toast.makeText(this, it.message ?: "Invalid data", Toast.LENGTH_LONG).show() }
             }
