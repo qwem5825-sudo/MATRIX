@@ -30,6 +30,13 @@ class CalculatorEngineTest {
         assertEquals(Math.PI, CalculatorEngine.evaluate("pi"), 1e-10)
     }
 
+    @Test fun evaluatesSimpleAndMixedFractions() {
+        assertEquals(0.5, CalculatorEngine.evaluate("1/2"), 1e-10)
+        assertEquals(1.5, CalculatorEngine.evaluate("1 1/2"), 1e-10)
+        assertEquals(11.0, CalculatorEngine.evaluate("2 3/4*4"), 1e-10)
+        assertEquals(-1.5, CalculatorEngine.evaluate("-1 1/2"), 1e-10)
+    }
+
     @Test fun rejectsDivisionByZero() {
         assertThrows(ArithmeticException::class.java) { CalculatorEngine.evaluate("5/0") }
     }
