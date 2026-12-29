@@ -60,7 +60,7 @@ class GraphPlotView(
         }
         canvas.drawPath(path, curve)
         traceX?.let { x ->
-            val y = runCatching { CalculatorEngine.evaluate(expression, variables = mapOf("x" to x)) }.getOrNull()
+            val y = runCatching { CalculatorEngine.evaluate(expression, CalculatorEngine.AngleMode.RAD, mapOf("x" to x)) }.getOrNull()
             if (y != null && y.isFinite() && y in yMin..yMax) {
                 canvas.drawCircle(px(x), py(y), 7f, marker)
                 traceLabel?.invoke("x = $x    y = $y")
