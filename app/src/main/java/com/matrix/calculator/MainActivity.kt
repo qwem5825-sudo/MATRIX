@@ -410,9 +410,10 @@ class MainActivity : Activity() {
 
     private fun toggleSignAtCursor() {
         if (justEvaluated) {
-            val previousAnswer = formatter.format(answer)
-            replaceInput(previousAnswer, previousAnswer.length)
+            val toggledAnswer = formatResult(-answer)
+            replaceInput(toggledAnswer, toggledAnswer.length)
             justEvaluated = false
+            return
         }
         val start = inputField.selectionStart.coerceIn(0, input.length)
         val end = inputField.selectionEnd.coerceIn(start, input.length)
