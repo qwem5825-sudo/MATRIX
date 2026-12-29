@@ -52,6 +52,17 @@ class SolverEngineTest {
         }
     }
 
+    @Test fun rejectsSolutionsOutsideFloatingPointRange() {
+        org.junit.Assert.assertThrows(ArithmeticException::class.java) {
+            SolverEngine.solveLinear(1e-320, 1.0)
+        }
+    }
+
+    @Test fun bisectsAcrossLargeFiniteBracketsWithoutMidpointOverflow() {
+        val root = SolverEngine.bisect(-1e308, 1e308, tolerance = 1e290) { it / 1e308 }
+        assertEquals(0.0, root.value, 1e290)
+    }
+
     @Test fun rejectsNonFiniteSolverInputs() {
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
             SolverEngine.solveLinear(Double.NaN, 1.0)
