@@ -13,7 +13,7 @@ class CalculusEngineTest {
     }
 
     @Test fun rejectsDisagreeingTwoSidedLimits() {
-        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+        org.junit.Assert.assertThrows(ArithmeticException::class.java) {
             CalculusEngine.limit("1/x", 0.0)
         }
     }
