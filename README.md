@@ -18,7 +18,7 @@ The first Gradle build requires internet access to resolve the Android Gradle Pl
 ## Current implementation
 - Native Android activity, premium calculator shell, LCD-style expression preview and tactile keypad.
 - Scientific parser with operator precedence, right-associative powers, unary signs, DEG/RAD, constants, trigonometric/inverse trigonometric functions, logarithms, roots and mixed fractions.
-- Cursor-aware insertion/deletion, one-shot SHIFT, sign toggle, answer chaining, local history and expression templates.
+- Cursor-aware insertion/deletion, one-shot SHIFT, sign toggle, answer chaining, persistent MC/MR/M+/M- memory, local history and expression templates.
 - Algebra tools: linear and quadratic equations, 2×2 systems, linear inequalities and polynomial real roots through degree 9.
 - Numerical calculus: central-difference derivative, one-/two-sided limits and adaptive Simpson definite integration.
 - Unit tests cover parser, display conversion, equation solvers, polynomial roots and numerical calculus.
