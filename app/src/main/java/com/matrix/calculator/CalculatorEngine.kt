@@ -92,6 +92,7 @@ object CalculatorEngine {
         }
         private fun angleResult(value: Double) =
             if (angleMode == AngleMode.DEG) Math.toDegrees(value) else value
+
         private fun parseName(): String {
             skipSpaces()
             val start = position
@@ -99,6 +100,8 @@ object CalculatorEngine {
             else while (position < input.length && input[position].isLetter()) position++
             return input.substring(start, position)
         }
+
+        /** Accepts ordinary decimals and calculator-style mixed fractions such as 2 3/4. */
         private fun parseNumber(): Double {
             skipSpaces()
             val start = position
@@ -109,7 +112,33 @@ object CalculatorEngine {
                 else if (c == '.' && !dot) { dot = true; position++ }
                 else break
             }
-            return input.substring(start, position).toDouble()
+            val wholeText = input.substring(start, position)
+            val whole = wholeText.toDouble()
+            val wholeEnd = position
+            if (dot || whole % 1.0 != 0.0) return whole
+
+            while (position < input.length && input[position].isWhitespace()) position++
+            if (position == wholeEnd || input.getOrNull(position)?.isDigit() != true) {
+                position = wholeEnd
+                return whole
+            }
+
+            val numeratorStart = position
+            while (position < input.length && input[position].isDigit()) position++
+            val numerator = input.substring(numeratorStart, position).toDoubleOrNull()
+            if (numerator == null || !consume('/')) {
+                position = wholeEnd
+                return whole
+            }
+            skipSpaces()
+            val denominatorStart = position
+            while (position < input.length && input[position].isDigit()) position++
+            val denominator = input.substring(denominatorStart, position).toDoubleOrNull()
+            if (denominator == null || denominator == 0.0) {
+                position = wholeEnd
+                return whole
+            }
+            return whole + numerator / denominator
         }
     }
 }
