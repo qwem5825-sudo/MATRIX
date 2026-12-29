@@ -68,6 +68,7 @@ object SolverEngine {
             throw ArithmeticException("Quadratic coefficients exceed numeric range")
         }
         val threshold = epsilon * scale
+        if (!threshold.isFinite()) throw ArithmeticException("Quadratic tolerance exceeds numeric range")
         if (discriminant > threshold) {
             val root = sqrt(discriminant)
             // Stable quadratic formula avoids cancellation for widely separated roots.
@@ -100,7 +101,11 @@ object SolverEngine {
         if (!determinant.isFinite() || !ad.isFinite() || !bc.isFinite()) {
             throw ArithmeticException("System coefficients exceed numeric range")
         }
-        if (abs(determinant) <= epsilon * maxOf(1.0, abs(ad), abs(bc))) return null
+        val determinantTolerance = epsilon * maxOf(1.0, abs(ad), abs(bc))
+        if (!determinantTolerance.isFinite()) {
+            throw ArithmeticException("System tolerance exceeds numeric range")
+        }
+        if (abs(determinant) <= determinantTolerance) return null
         return System2x2(
             x = finiteResult((e * d - b * f) / determinant, "System solution is outside numeric range"),
             y = finiteResult((a * f - e * c) / determinant, "System solution is outside numeric range")
