@@ -250,7 +250,7 @@ class MainActivity : Activity() {
     private fun insertTemplate(template: String, cursorOffset: Int) {
         if (justEvaluated) {
             val first = template.firstOrNull()
-            if (first in listOf('+', '-', '*', '/', '^')) {
+            if (first != null && first in listOf('+', '-', '*', '/', '^')) {
                 val previousAnswer = formatter.format(answer)
                 replaceInput(previousAnswer, previousAnswer.length)
             } else if (first?.let { it.isDigit() || it == '.' || it.isLetter() } == true) {
