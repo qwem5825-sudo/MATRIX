@@ -1,0 +1,18 @@
+package com.matrix.calculator
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class NumberBaseEngineTest {
+    @Test fun convertsBetweenCommonAndArbitraryBases() {
+        assertEquals("FF", NumberBaseEngine.convert("255", 10, 16))
+        assertEquals("11111111", NumberBaseEngine.convert("FF", 16, 2))
+        assertEquals("-10", NumberBaseEngine.convert("-A", 16, 10))
+    }
+
+    @Test fun supportsBitwiseOperationsWithFixedWidthNot() {
+        assertEquals("8", NumberBaseEngine.bitwise("C", "A", 16, "AND").toString(16).uppercase())
+        assertEquals("6", NumberBaseEngine.bitwise("C", "A", 16, "XOR").toString(16).uppercase())
+        assertEquals("F0", NumberBaseEngine.bitwise("0F", "0", 16, "NOT", 8).toString(16).uppercase())
+    }
+}
