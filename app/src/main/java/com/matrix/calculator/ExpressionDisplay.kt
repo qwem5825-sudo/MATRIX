@@ -5,7 +5,7 @@ object ExpressionDisplay {
     private val superscript = mapOf(
         '0' to '⁰', '1' to '¹', '2' to '²', '3' to '³', '4' to '⁴',
         '5' to '⁵', '6' to '⁶', '7' to '⁷', '8' to '⁸', '9' to '⁹',
-        '+' to '⁺', '-' to '⁻'
+        '+' to '⁺', '-' to '⁻', '−' to '⁻'
     )
 
     fun pretty(source: String): String {
