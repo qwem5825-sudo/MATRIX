@@ -11,12 +11,12 @@ MATRIX is an offline-first scientific calculator for Android, built around a tac
 ## Build
 Open this repository in Android Studio with JDK 17 and Android SDK 35, then run the app configuration.
 
-    ./gradlew assembleDebug
+    gradle :app:assembleDebug
 
 The first Gradle build requires internet access to resolve the Android Gradle Plugin. Calculations run locally after installation.
 
 ## Current status
-This commit establishes the native Android foundation, tactile calculator shell, and first scientific expression engine. Advanced modes are planned, not yet complete.
+The repository contains a native Android foundation, tactile calculator shell, and first scientific expression engine. Unit tests and CI build verification are being established. Advanced modes are planned, not yet complete.
 
 ## Roadmap — exactly 10 development batches
 1. Android foundation, tactile calculator shell, expression engine, and basic scientific operations.
