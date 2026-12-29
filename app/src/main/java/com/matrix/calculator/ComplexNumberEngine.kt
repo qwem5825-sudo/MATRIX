@@ -31,7 +31,8 @@ data class ComplexNumber(val real: Double, val imaginary: Double = 0.0) {
     fun argumentRadians() = atan2(imaginary, real)
 
     fun pow(exponent: Int): ComplexNumber {
-        require(kotlin.math.abs(exponent) <= 10000) { "Integer power is too large" }
+        // Avoid abs(Int.MIN_VALUE) overflow, which would otherwise bypass the limit.
+        require(exponent in -10000..10000) { "Integer power is too large" }
         if (exponent == 0) return ComplexNumber(1.0)
         var base = if (exponent < 0) ComplexNumber(1.0) / this else this
         var power = kotlin.math.abs(exponent)

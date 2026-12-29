@@ -2,7 +2,7 @@ package com.matrix.calculator
 
 import java.math.BigInteger
 
-/** Arbitrary-precision integer conversion and fixed-width bitwise utilities. */
+/** Arbitrary-precision integer conversion and unsigned fixed-width bitwise utilities. */
 object NumberBaseEngine {
     fun parse(value: String, radix: Int): BigInteger {
         require(radix in 2..36) { "Base must be between 2 and 36" }
@@ -12,29 +12,33 @@ object NumberBaseEngine {
     }
 
     fun convert(value: String, sourceBase: Int, targetBase: Int): String {
-        require(targetBase in 2..36) { "Target base must be between 2 and 36" }
+        require(sourceBase in 2..36 && targetBase in 2..36) { "Base must be between 2 and 36" }
         return parse(value, sourceBase).toString(targetBase).uppercase()
     }
 
+    /**
+     * Operates on an unsigned, fixed-width bit pattern. Inputs and every result
+     * are masked to [width], so shifts cannot silently grow beyond the display.
+     */
     fun bitwise(a: String, b: String, radix: Int, operation: String, width: Int = 32): BigInteger {
+        require(radix in 2..36) { "Base must be between 2 and 36" }
         require(width in 1..4096) { "Bit width must be between 1 and 4096" }
-        val left = parse(a, radix)
-        return when (operation.uppercase()) {
-            "AND" -> left.and(parse(b, radix))
-            "OR" -> left.or(parse(b, radix))
-            "XOR" -> left.xor(parse(b, radix))
-            "NOT" -> left.not().and(BigInteger.ONE.shiftLeft(width).subtract(BigInteger.ONE))
-            "SHL" -> {
+        val mask = BigInteger.ONE.shiftLeft(width).subtract(BigInteger.ONE)
+        val left = parse(a, radix).and(mask)
+        val op = operation.trim().uppercase()
+        val result = when (op) {
+            "AND" -> left.and(parse(b, radix).and(mask))
+            "OR" -> left.or(parse(b, radix).and(mask))
+            "XOR" -> left.xor(parse(b, radix).and(mask))
+            "NOT" -> left.xor(mask)
+            "SHL", "SHR" -> {
                 val shift = parse(b, radix).intValueExact()
                 require(shift in 0..width) { "Shift amount must be between 0 and the configured bit width" }
-                left.shiftLeft(shift)
-            }
-            "SHR" -> {
-                val shift = parse(b, radix).intValueExact()
-                require(shift in 0..width) { "Shift amount must be between 0 and the configured bit width" }
-                left.shiftRight(shift)
+                if (op == "SHL") left.shiftLeft(shift).and(mask)
+                else left.shiftRight(shift)
             }
             else -> throw IllegalArgumentException("Unsupported bitwise operation")
         }
+        return result.and(mask)
     }
 }
