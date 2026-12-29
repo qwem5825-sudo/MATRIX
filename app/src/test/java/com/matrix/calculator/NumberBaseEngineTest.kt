@@ -10,6 +10,12 @@ class NumberBaseEngineTest {
         assertEquals("-10", NumberBaseEngine.convert("-A", 16, 10))
     }
 
+    @Test fun boundsShiftAmounts() {
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            NumberBaseEngine.bitwise("1", "100", 10, "SHL", 8)
+        }
+    }
+
     @Test fun supportsBitwiseOperationsWithFixedWidthNot() {
         assertEquals("8", NumberBaseEngine.bitwise("C", "A", 16, "AND").toString(16).uppercase())
         assertEquals("6", NumberBaseEngine.bitwise("C", "A", 16, "XOR").toString(16).uppercase())
