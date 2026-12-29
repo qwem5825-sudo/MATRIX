@@ -55,6 +55,10 @@ class CalculatorEngineTest {
         assertEquals(Math.PI / 2.0, CalculatorEngine.evaluate("asin(1)", CalculatorEngine.AngleMode.RAD), 1e-10)
     }
 
+    @Test fun evaluatesExpressionsWithSubstitutedVariables() {
+        assertEquals(15.0, CalculatorEngine.evaluate("x^2+2*x", variables = mapOf("x" to 3.0)), 1e-10)
+    }
+
     @Test fun supportsNestedScientificExpressions() {
         assertEquals(3.0, CalculatorEngine.evaluate("sqrt(9)+log(100)-2"), 1e-10)
     }
