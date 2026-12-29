@@ -248,6 +248,10 @@ class MainActivity : Activity() {
     private fun insertText(value: String) = insertTemplate(value, value.length)
 
     private fun insertTemplate(template: String, cursorOffset: Int) {
+        if (justEvaluated && template.firstOrNull()?.let { it.isDigit() || it == '.' || it.isLetter() } == true) {
+            replaceInput("", 0)
+            justEvaluated = false
+        }
         val start = inputField.selectionStart.coerceAtLeast(0).coerceAtMost(input.length)
         val end = inputField.selectionEnd.coerceAtLeast(start).coerceAtMost(input.length)
         val updated = input.substring(0, start) + template + input.substring(end)
