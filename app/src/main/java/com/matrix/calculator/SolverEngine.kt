@@ -47,7 +47,7 @@ object SolverEngine {
         if (abs(a) <= epsilon) {
             return if (abs(b) <= epsilon) LinearSolution.InfiniteSolutions else LinearSolution.NoSolution
         }
-        return LinearSolution.Unique(-b / a)
+        return LinearSolution.Unique(finiteResult(-b / a, "Linear solution is outside numeric range"))
     }
 
     fun solveQuadratic(a: Double, b: Double, c: Double, epsilon: Double = 1e-12): QuadraticSolution {
@@ -60,19 +60,30 @@ object SolverEngine {
                 LinearSolution.InfiniteSolutions -> QuadraticSolution.InfiniteSolutions
             }
         }
-        val discriminant = b * b - 4.0 * a * c
-        val scale = maxOf(1.0, abs(b * b), abs(4.0 * a * c))
+        val bSquared = b * b
+        val fourAC = 4.0 * a * c
+        val discriminant = bSquared - fourAC
+        val scale = maxOf(1.0, abs(bSquared), abs(fourAC))
+        if (!discriminant.isFinite() || !scale.isFinite()) {
+            throw ArithmeticException("Quadratic coefficients exceed numeric range")
+        }
         val threshold = epsilon * scale
         if (discriminant > threshold) {
             val root = sqrt(discriminant)
             // Stable quadratic formula avoids cancellation for widely separated roots.
             val q = -0.5 * (b + if (b >= 0.0) root else -root)
-            val r1 = q / a
-            val r2 = if (q == 0.0) (-b - root) / (2.0 * a) else c / q
+            val r1 = finiteResult(q / a, "Quadratic root is outside numeric range")
+            val r2 = finiteResult(if (q == 0.0) (-b - root) / (2.0 * a) else c / q,
+                "Quadratic root is outside numeric range")
             return QuadraticSolution.TwoReal(minOf(r1, r2), maxOf(r1, r2))
         }
-        if (discriminant >= -threshold) return QuadraticSolution.OneReal(-b / (2.0 * a))
-        return QuadraticSolution.TwoComplex(-b / (2.0 * a), sqrt(-discriminant) / (2.0 * abs(a)))
+        if (discriminant >= -threshold) {
+            return QuadraticSolution.OneReal(finiteResult(-b / (2.0 * a), "Quadratic root is outside numeric range"))
+        }
+        return QuadraticSolution.TwoComplex(
+            finiteResult(-b / (2.0 * a), "Complex root is outside numeric range"),
+            finiteResult(sqrt(-discriminant) / (2.0 * abs(a)), "Complex root is outside numeric range")
+        )
     }
 
     /** Solves a*x+b*y=e and c*x+d*y=f using a determinant test. */
@@ -83,11 +94,16 @@ object SolverEngine {
     ): System2x2? {
         requireFinite(a, b, e, c, d, f, epsilon)
         require(epsilon > 0.0) { "Tolerance must be positive" }
-        val determinant = a * d - b * c
-        if (abs(determinant) <= epsilon * maxOf(1.0, abs(a * d), abs(b * c))) return null
+        val ad = a * d
+        val bc = b * c
+        val determinant = ad - bc
+        if (!determinant.isFinite() || !ad.isFinite() || !bc.isFinite()) {
+            throw ArithmeticException("System coefficients exceed numeric range")
+        }
+        if (abs(determinant) <= epsilon * maxOf(1.0, abs(ad), abs(bc))) return null
         return System2x2(
-            x = (e * d - b * f) / determinant,
-            y = (a * f - e * c) / determinant
+            x = finiteResult((e * d - b * f) / determinant, "System solution is outside numeric range"),
+            y = finiteResult((a * f - e * c) / determinant, "System solution is outside numeric range")
         )
     }
 
@@ -105,7 +121,7 @@ object SolverEngine {
             }
             return if (truth) Interval(null, false, null, false) else null
         }
-        val boundary = -b / a
+        val boundary = finiteResult(-b / a, "Inequality boundary is outside numeric range")
         val pointsRight = (a > 0.0 && relation.startsWith("<").not()) ||
             (a < 0.0 && relation.startsWith("<"))
         val inclusive = relation.endsWith("=")
@@ -137,10 +153,10 @@ object SolverEngine {
         require((flo < 0.0) != (fhi < 0.0)) { "The interval must bracket a sign change" }
 
         repeat(maxIterations) { index ->
-            val mid = lo + (hi - lo) / 2.0
+            val mid = lo / 2.0 + hi / 2.0
             val fm = function(mid)
             require(fm.isFinite()) { "Function returned a non-finite value" }
-            if (abs(fm) <= tolerance || (hi - lo) / 2.0 <= tolerance) {
+            if (abs(fm) <= tolerance || (hi / 2.0 - lo / 2.0) <= tolerance / 2.0) {
                 return RootResult(mid, index + 1, abs(fm))
             }
             if ((flo < 0.0) != (fm < 0.0)) {
@@ -151,8 +167,15 @@ object SolverEngine {
                 flo = fm
             }
         }
-        val midpoint = lo + (hi - lo) / 2.0
-        return RootResult(midpoint, maxIterations, abs(function(midpoint)))
+        val midpoint = lo / 2.0 + hi / 2.0
+        val residual = function(midpoint)
+        require(residual.isFinite()) { "Function returned a non-finite value" }
+        return RootResult(midpoint, maxIterations, abs(residual))
+    }
+
+    private fun finiteResult(value: Double, message: String): Double {
+        if (!value.isFinite()) throw ArithmeticException(message)
+        return value
     }
 
     private fun requireFinite(vararg values: Double) {
