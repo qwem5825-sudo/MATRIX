@@ -26,7 +26,13 @@ class CalculusEngineTest {
 
     @Test fun rejectsNonConvergentIntegrationInsteadOfReturningUnqualifiedApproximation() {
         org.junit.Assert.assertThrows(ArithmeticException::class.java) {
-            CalculusEngine.integrate("1/(x)", -1.0, 1.0, maxIntervals = 64)
+            CalculusEngine.integrate("x^4", 0.0, 1.0, tolerance = 1e-30, maxIntervals = 64)
+        }
+    }
+
+    @Test fun rejectsDerivativeStepsOutsideFloatingPointRange() {
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            CalculusEngine.derivative("x", 1e308, step = 1e308)
         }
     }
 
