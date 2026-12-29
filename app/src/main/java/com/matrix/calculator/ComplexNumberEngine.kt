@@ -14,12 +14,16 @@ data class ComplexNumber(val real: Double, val imaginary: Double = 0.0) {
         real * other.imaginary + imaginary * other.real
     )
     operator fun div(other: ComplexNumber): ComplexNumber {
-        val scale = other.real * other.real + other.imaginary * other.imaginary
-        require(scale > 0.0 && scale.isFinite()) { "Cannot divide by zero complex number" }
-        return ComplexNumber(
-            (real * other.real + imaginary * other.imaginary) / scale,
-            (imaginary * other.real - real * other.imaginary) / scale
-        )
+        require(other.real != 0.0 || other.imaginary != 0.0) { "Cannot divide by zero complex number" }
+        return if (kotlin.math.abs(other.real) >= kotlin.math.abs(other.imaginary)) {
+            val ratio = other.imaginary / other.real
+            val denominator = other.real + other.imaginary * ratio
+            ComplexNumber((real + imaginary * ratio) / denominator, (imaginary - real * ratio) / denominator)
+        } else {
+            val ratio = other.real / other.imaginary
+            val denominator = other.imaginary + other.real * ratio
+            ComplexNumber((real * ratio + imaginary) / denominator, (imaginary * ratio - real) / denominator)
+        }
     }
 
     fun conjugate() = ComplexNumber(real, -imaginary)
