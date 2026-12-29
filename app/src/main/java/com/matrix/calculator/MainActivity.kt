@@ -647,7 +647,7 @@ class MainActivity : Activity() {
                 7 -> showToolForm("Normal distribution", listOf("x", "Mean μ (default 0)", "Std dev σ (default 1)")) { v ->
                     val mean = v[1].ifBlank { "0" }.toDouble()
                     val sd = v[2].ifBlank { "1" }.toDouble()
-                    "PDF = ${formatResult(StatisticsEngine.normalPdf(v[0].toDouble(), mean, sd))}\\nCDF = ${formatResult(StatisticsEngine.normalCdf(v[0].toDouble(), mean, sd))}"
+                    "PDF = ${formatResult(StatisticsEngine.normalPdf(v[0].toDouble(), mean, sd))}\nCDF = ${formatResult(StatisticsEngine.normalCdf(v[0].toDouble(), mean, sd))}"
                 }
             }
         }.setNegativeButton("Close", null).show()
