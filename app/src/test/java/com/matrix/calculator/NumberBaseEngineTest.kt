@@ -17,6 +17,8 @@ class NumberBaseEngineTest {
     }
 
     @Test fun supportsBitwiseOperationsWithFixedWidthNot() {
+        assertEquals("8", NumberBaseEngine.bitwise("1", "3", 10, "SHL").toString(10))
+        assertEquals("2", NumberBaseEngine.bitwise("5", "", 10, "NOT", 3).toString(10))
         assertEquals("8", NumberBaseEngine.bitwise("C", "A", 16, "AND").toString(16).uppercase())
         assertEquals("6", NumberBaseEngine.bitwise("C", "A", 16, "XOR").toString(16).uppercase())
         assertEquals("F0", NumberBaseEngine.bitwise("0F", "0", 16, "NOT", 8).toString(16).uppercase())
