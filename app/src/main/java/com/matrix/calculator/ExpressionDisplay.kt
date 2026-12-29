@@ -13,9 +13,10 @@ object ExpressionDisplay {
             .replace("sqrt(", "√(")
             .replace("pi", "π")
             .replace("*", "×")
-            .replace("/", "÷")
             .replace("-", "−")
-        return Regex("""\^\(([^()]*)\)""").replace(normalized) { match ->
+        val fractions = Regex("""(?<![A-Za-z0-9.])([0-9]+(?:[.][0-9]+)?)/([0-9]+(?:[.][0-9]+)?)(?![A-Za-z0-9.])""")
+            .replace(normalized) { "${it.groupValues[1]}⁄${it.groupValues[2]}" }
+        return Regex("""\^\(([^()]*)\)""").replace(fractions) { match ->
             val exponent = match.groupValues[1]
             if (exponent.isNotEmpty() && exponent.all { it in superscript }) {
                 exponent.map { superscript.getValue(it) }.joinToString("")
