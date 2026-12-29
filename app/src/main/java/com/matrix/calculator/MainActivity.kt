@@ -24,7 +24,6 @@ import android.widget.SeekBar
 import android.widget.Toast
 import java.text.DecimalFormat
 import kotlin.math.abs
-import kotlin.math.roundToLong
 
 class MainActivity : Activity() {
     private val gold = Color.rgb(215, 177, 92)
@@ -371,31 +370,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun formatResult(value: Double): String {
-        if (abs(value) < 1e12) {
-            val rational = rationalString(value)
-            if (rational != null) return rational
-        }
-        return formatter.format(value)
-    }
-
-    private fun rationalString(value: Double): String? {
-        for (denominator in 1L..10000L) {
-            val numerator = (value * denominator).roundToLong()
-            val candidate = numerator.toDouble() / denominator
-            if (abs(candidate - value) <= 1e-10 * maxOf(1.0, abs(value))) {
-                if (denominator == 1L) return numerator.toString()
-                val sign = if (numerator < 0L) "-" else ""
-                val magnitude = kotlin.math.abs(numerator)
-                val whole = magnitude / denominator
-                val remainder = magnitude % denominator
-                return if (whole == 0L) "$sign$remainder/$denominator"
-                else if (remainder == 0L) "$sign$whole"
-                else "$sign$whole $remainder/$denominator"
-            }
-        }
-        return null
-    }
+    private fun formatResult(value: Double): String = CalculatorFormatter.format(value)
 
     private fun saveHistory(expression: String, output: String) {
         if (expression.isBlank()) return
