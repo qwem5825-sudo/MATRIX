@@ -24,7 +24,7 @@ class NumberBaseEngineTest {
         assertEquals("E", NumberBaseEngine.bitwise("C", "A", 16, "OR").toString(16).uppercase())
         assertEquals("6", NumberBaseEngine.bitwise("C", "A", 16, "XOR").toString(16).uppercase())
         assertEquals("F0", NumberBaseEngine.bitwise("0F", "0", 16, "NOT", 8).toString(16).uppercase())
-        assertEquals("0", NumberBaseEngine.bitwise("FF", "1", 16, "SHL", 8).toString(16).uppercase())
+        assertEquals("FE", NumberBaseEngine.bitwise("FF", "1", 16, "SHL", 8).toString(16).uppercase())
         assertEquals("7F", NumberBaseEngine.bitwise("FF", "1", 16, "SHR", 8).toString(16).uppercase())
     }
 
