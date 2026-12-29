@@ -639,15 +639,15 @@ class MainActivity : Activity() {
                     "P(X = k) = ${formatResult(StatisticsEngine.binomialProbability(v[0].toInt(), v[1].toInt(), v[2].toDouble()))}"
                 }
                 5 -> showToolForm("Binomial cumulative probability", listOf("Trials n", "Maximum successes k", "Probability p")) { v ->
-                    "P(X ≤ k) = ${{formatResult(StatisticsEngine.binomialCdf(v[0].toInt(), v[1].toInt(), v[2].toDouble()))}"
+                    "P(X ≤ k) = ${formatResult(StatisticsEngine.binomialCdf(v[0].toInt(), v[1].toInt(), v[2].toDouble()))}"
                 }
                 6 -> showToolForm("Poisson distribution", listOf("Rate λ", "Events k")) { v ->
-                    "P(X = k) = ${{formatResult(StatisticsEngine.poissonProbability(v[0].toDouble(), v[1].toInt()))}"
+                    "P(X = k) = ${formatResult(StatisticsEngine.poissonProbability(v[0].toDouble(), v[1].toInt()))}"
                 }
                 7 -> showToolForm("Normal distribution", listOf("x", "Mean μ (default 0)", "Std dev σ (default 1)")) { v ->
                     val mean = v[1].ifBlank { "0" }.toDouble()
                     val sd = v[2].ifBlank { "1" }.toDouble()
-                    "PDF = ${{formatResult(StatisticsEngine.normalPdf(v[0].toDouble(), mean, sd))}\\nCDF = ${{formatResult(StatisticsEngine.normalCdf(v[0].toDouble(), mean, sd))}"
+                    "PDF = ${formatResult(StatisticsEngine.normalPdf(v[0].toDouble(), mean, sd))}\\nCDF = ${formatResult(StatisticsEngine.normalCdf(v[0].toDouble(), mean, sd))}"
                 }
             }
         }.setNegativeButton("Close", null).show()
