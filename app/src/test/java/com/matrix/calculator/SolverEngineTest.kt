@@ -54,7 +54,7 @@ class SolverEngineTest {
 
     @Test fun rejectsSolutionsOutsideFloatingPointRange() {
         org.junit.Assert.assertThrows(ArithmeticException::class.java) {
-            SolverEngine.solveLinear(1e-320, 1.0)
+            SolverEngine.solveLinear(1e-320, 1.0, epsilon = 1e-323)
         }
     }
 
