@@ -13,6 +13,10 @@ class ExpressionDisplayTest {
         assertEquals("x⁻²", ExpressionDisplay.pretty("x^(-2)"))
     }
 
+    @Test fun rendersSimpleFractionsWithFractionSlash() {
+        assertEquals("1⁄2 + 2 3⁄4", ExpressionDisplay.pretty("1/2 + 2 3/4"))
+    }
+
     @Test fun preservesComplexExponentTemplates() {
         assertEquals("x^(n+1)", ExpressionDisplay.pretty("x^(n+1)"))
     }
