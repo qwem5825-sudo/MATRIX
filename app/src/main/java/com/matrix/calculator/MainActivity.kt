@@ -1,22 +1,37 @@
 package com.matrix.calculator
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Bundle
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
+import android.view.View
+import android.view.inputmethod.InputMethodManager
+import android.content.Context
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import java.text.DecimalFormat
+import kotlin.math.abs
+import kotlin.math.roundToLong
 
 class MainActivity : Activity() {
     private val gold = Color.rgb(215, 177, 92)
-    private val background = Color.rgb(12, 14, 18)
+    private val backgroundColor = Color.rgb(12, 14, 18)
     private val panel = Color.rgb(25, 28, 34)
-    private lateinit var expression: TextView
+    private val lcdInk = Color.rgb(25, 35, 27)
+
+    private lateinit var inputField: EditText
+    private lateinit var expressionPreview: TextView
     private lateinit var result: TextView
+    private lateinit var modeLabel: TextView
+
     private var input = ""
     private var answer = 0.0
     private var justEvaluated = false
@@ -26,63 +41,111 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = background
-        window.navigationBarColor = background
+        window.statusBarColor = backgroundColor
+        window.navigationBarColor = backgroundColor
         buildInterface()
     }
 
     private fun buildInterface() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(18), dp(16), dp(14))
-            setBackgroundColor(background)
+            setPadding(dp(14), dp(12), dp(14), dp(10))
+            setBackgroundColor(backgroundColor)
+        }
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
         }
         val brand = TextView(this).apply {
             text = "M A T R I X"
-            setTextColor(gold); textSize = 17f; letterSpacing = .22f
+            setTextColor(gold)
+            textSize = 18f
+            letterSpacing = .22f
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-            gravity = Gravity.CENTER
+            gravity = Gravity.CENTER_VERTICAL
         }
-        root.addView(brand, LinearLayout.LayoutParams(-1, dp(38)))
+        header.addView(brand, LinearLayout.LayoutParams(0, dp(40), 1f))
+        val historyButton = TextView(this).apply {
+            text = "HISTORY  ↗"
+            setTextColor(gold)
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(8), dp(8), dp(8))
+            setOnClickListener { showHistory() }
+        }
+        header.addView(historyButton, LinearLayout.LayoutParams(-2, dp(40)))
+        root.addView(header)
 
         val screen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.BOTTOM or Gravity.END
-            setPadding(dp(18), dp(16), dp(18), dp(18))
-            setBackgroundColor(Color.rgb(205, 211, 190))
+            gravity = Gravity.BOTTOM
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = rounded(Color.rgb(205, 211, 190), Color.rgb(75, 87, 67))
             elevation = dp(5).toFloat()
         }
-        expression = TextView(this).apply {
-            text = "DEG   MATRIX SCIENTIFIC"
-            textSize = 14f; setTextColor(Color.rgb(65, 75, 58))
-            gravity = Gravity.END; typeface = Typeface.MONOSPACE
-        }
-        result = TextView(this).apply {
-            text = "0"; textSize = 38f
-            setTextColor(Color.rgb(25, 35, 27))
+        modeLabel = TextView(this).apply {
+            text = "DEG   •   SCIENTIFIC   •   MATRIX"
+            textSize = 10f
+            setTextColor(Color.rgb(65, 75, 58))
+            typeface = Typeface.MONOSPACE
             gravity = Gravity.END
-            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+        }
+        expressionPreview = TextView(this).apply {
+            text = " "
+            textSize = 15f
+            setTextColor(Color.rgb(62, 75, 55))
+            typeface = Typeface.MONOSPACE
+            gravity = Gravity.END
             maxLines = 2
         }
-        screen.addView(expression, LinearLayout.LayoutParams(-1, dp(34)))
-        screen.addView(result, LinearLayout.LayoutParams(-1, dp(74)))
-        root.addView(screen, LinearLayout.LayoutParams(-1, 0, 1.1f))
-
-        val mode = TextView(this).apply {
-            text = "SCIENTIFIC     •     DEG     •     OFFLINE"
-            setTextColor(gold); textSize = 11f; gravity = Gravity.CENTER
-            letterSpacing = .08f
+        inputField = EditText(this).apply {
+            setTextColor(lcdInk)
+            setHintTextColor(Color.rgb(92, 103, 82))
+            textSize = 23f
+            typeface = Typeface.MONOSPACE
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            setSingleLine(true)
+            hint = "0"
+            setPadding(0, dp(4), 0, dp(4))
+            background = null
+            showSoftInputOnFocus = false
+            isFocusable = true
+            isFocusableInTouchMode = true
+            setText(input)
+            setSelection(input.length)
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    input = s?.toString().orEmpty()
+                    expressionPreview.text = ExpressionDisplay.pretty(input).ifBlank { " " }
+                    if (input.isNotEmpty()) justEvaluated = false
+                }
+                override fun afterTextChanged(s: Editable?) = Unit
+            })
         }
-        root.addView(mode, LinearLayout.LayoutParams(-1, dp(36)))
+        result = TextView(this).apply {
+            text = "0"
+            textSize = 34f
+            setTextColor(lcdInk)
+            gravity = Gravity.END
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            maxLines = 1
+        }
+        screen.addView(modeLabel, LinearLayout.LayoutParams(-1, dp(22)))
+        screen.addView(expressionPreview, LinearLayout.LayoutParams(-1, dp(28)))
+        screen.addView(inputField, LinearLayout.LayoutParams(-1, dp(48)))
+        screen.addView(result, LinearLayout.LayoutParams(-1, dp(52)))
+        root.addView(screen, LinearLayout.LayoutParams(-1, 0, 1.0f))
 
         val keys = listOf(
-            listOf("SHIFT", "(", ")", "DEL", "AC"),
-            listOf("sin", "cos", "tan", "√", "^"),
-            listOf("ln", "log", "π", "e", "÷"),
-            listOf("7", "8", "9", "×", "−"),
-            listOf("4", "5", "6", "+", "Ans"),
-            listOf("1", "2", "3", "0", "."),
-            listOf("DEG", "±", "%", "=", "EXE")
+            listOf("SHIFT", "◀", "▶", "DEL", "AC"),
+            listOf("sin", "cos", "tan", "√", "x²"),
+            listOf("ln", "log", "1/x", "a b/c", "π"),
+            listOf("7", "8", "9", "×", "÷"),
+            listOf("4", "5", "6", "+", "−"),
+            listOf("1", "2", "3", "(", ")"),
+            listOf("0", ".", "Ans", "DEG", "=")
         )
         keys.forEach { row ->
             val line = LinearLayout(this).apply {
@@ -90,78 +153,204 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
             }
             row.forEach { key ->
+                val isCommand = key in listOf("=", "AC", "DEL", "SHIFT", "DEG")
                 val button = Button(this).apply {
-                    text = key; isAllCaps = false
-                    textSize = if (key.length > 3) 11f else 15f
+                    text = key
+                    isAllCaps = false
+                    textSize = when {
+                        key.length > 4 -> 10f
+                        key.length > 2 -> 12f
+                        else -> 15f
+                    }
+                    minWidth = 0
+                    minimumWidth = 0
+                    minHeight = 0
+                    minimumHeight = 0
+                    setPadding(dp(1), 0, dp(1), 0)
                     typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-                    setTextColor(if (key in listOf("=", "EXE", "AC", "SHIFT")) Color.BLACK else gold)
-                    background = rounded(if (key in listOf("=", "EXE")) gold else if (key in listOf("AC", "DEL", "SHIFT")) Color.rgb(83, 66, 39) else panel)
-                    elevation = dp(4).toFloat()
+                    setTextColor(if (key == "=") Color.BLACK else if (isCommand) gold else Color.rgb(238, 231, 211))
+                    setBackground(rounded(
+                        if (key == "=") gold else if (isCommand) Color.rgb(66, 53, 34) else panel,
+                        if (key == "=") Color.rgb(242, 214, 145) else Color.rgb(54, 57, 62)
+                    ))
+                    elevation = dp(3).toFloat()
                     setOnClickListener {
                         performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                         onKey(key)
                     }
                 }
                 val lp = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
-                    setMargins(dp(3), dp(4), dp(3), dp(4))
+                    setMargins(dp(2), dp(3), dp(2), dp(3))
                 }
                 line.addView(button, lp)
             }
-            root.addView(line, LinearLayout.LayoutParams(-1, dp(56)))
+            root.addView(line, LinearLayout.LayoutParams(-1, dp(54)))
         }
+
+        val footer = TextView(this).apply {
+            text = "LOCAL ENGINE  •  OFFLINE  •  ${angleMode.name}"
+            setTextColor(gold)
+            textSize = 9f
+            letterSpacing = .1f
+            gravity = Gravity.CENTER
+        }
+        root.addView(footer, LinearLayout.LayoutParams(-1, dp(20)))
         setContentView(root)
+        refreshDisplay()
     }
 
-    private fun rounded(color: Int): android.graphics.drawable.Drawable =
-        android.graphics.drawable.GradientDrawable().apply {
-            setColor(color); cornerRadius = dp(11).toFloat()
-            setStroke(dp(1), if (color == gold) Color.rgb(242, 214, 145) else Color.rgb(54, 57, 62))
+    private fun rounded(fill: Int, stroke: Int): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(fill)
+            cornerRadius = dp(11).toFloat()
+            setStroke(dp(1), stroke)
         }
 
     private fun onKey(key: String) {
         when (key) {
-            "AC" -> { input = ""; justEvaluated = false; show("0") }
-            "DEL" -> { input = input.dropLast(1); show(input.ifEmpty { "0" }) }
-            "DEG" -> angleMode = if (angleMode == CalculatorEngine.AngleMode.DEG) CalculatorEngine.AngleMode.RAD else CalculatorEngine.AngleMode.DEG
-            "=", "EXE" -> calculate()
-            "Ans" -> append(formatter.format(answer))
-            "±" -> append("(-")
-            "%" -> append("/100")
-            "sin", "cos", "tan", "ln", "log" -> append(if (shiftEnabled) "a$key(" else "$key(")
-            "√" -> append("sqrt(")
-            "π" -> append("pi")
-            "e" -> append("e")
-            "×" -> append("*")
-            "÷" -> append("/")
-            "−" -> append("-")
+            "AC" -> {
+                replaceInput("", 0)
+                result.text = "0"
+                justEvaluated = false
+            }
+            "DEL" -> deleteAtCursor()
+            "◀" -> moveCursor(-1)
+            "▶" -> moveCursor(1)
             "SHIFT" -> shiftEnabled = !shiftEnabled
-            else -> append(key)
+            "DEG" -> angleMode = if (angleMode == CalculatorEngine.AngleMode.DEG)
+                CalculatorEngine.AngleMode.RAD else CalculatorEngine.AngleMode.DEG
+            "=" -> calculate()
+            "Ans" -> insertText(formatter.format(answer))
+            "sin", "cos", "tan", "ln", "log" -> {
+                val function = if (shiftEnabled) mapOf(
+                    "sin" to "asin", "cos" to "acos", "tan" to "atan",
+                    "ln" to "exp", "log" to "log"
+                )[key] ?: key else key
+                insertTemplate("$function()", function.length + 1)
+                shiftEnabled = false
+            }
+            "√" -> {
+                insertTemplate("sqrt()", 5)
+            }
+            "x²" -> insertTemplate("^()", 2)
+            "1/x" -> insertTemplate("1/()", 3)
+            "a b/c" -> insertTemplate("0 0/0", 2)
+            "π" -> insertText("pi")
+            "×" -> insertText("*")
+            "÷" -> insertText("/")
+            "−" -> insertText("-")
+            "±" -> insertText("-")
+            else -> insertText(key)
         }
-        expression.text = (if (shiftEnabled) "SHIFT  " else "") + angleMode.name + "   " + input.ifEmpty { "Ready" }
+        refreshDisplay()
     }
 
-    private fun append(value: String) {
-        if (justEvaluated && value.firstOrNull()?.isDigit() == true) input = ""
-        input += value
-        justEvaluated = false
-        show(input)
+    private fun insertText(value: String) = insertTemplate(value, value.length)
+
+    private fun insertTemplate(template: String, cursorOffset: Int) {
+        val start = inputField.selectionStart.coerceAtLeast(0).coerceAtMost(input.length)
+        val end = inputField.selectionEnd.coerceAtLeast(start).coerceAtMost(input.length)
+        val updated = input.substring(0, start) + template + input.substring(end)
+        replaceInput(updated, start + cursorOffset)
+    }
+
+    private fun replaceInput(value: String, cursor: Int) {
+        inputField.setText(value)
+        inputField.setSelection(cursor.coerceIn(0, value.length))
+        input = value
+        expressionPreview.text = ExpressionDisplay.pretty(value).ifBlank { " " }
+    }
+
+    private fun deleteAtCursor() {
+        val start = inputField.selectionStart.coerceAtLeast(0)
+        val end = inputField.selectionEnd.coerceAtLeast(start)
+        when {
+            start != end -> replaceInput(input.removeRange(start, end), start)
+            start > 0 -> replaceInput(input.removeRange(start - 1, start), start - 1)
+        }
+    }
+
+    private fun moveCursor(direction: Int) {
+        val position = inputField.selectionStart.coerceAtLeast(0)
+        val next = (position + direction).coerceIn(0, input.length)
+        inputField.setSelection(next)
+        inputField.requestFocus()
     }
 
     private fun calculate() {
         try {
-            val answerValue = CalculatorEngine.evaluate(input, angleMode)
-            answer = answerValue
-            val formatted = formatter.format(answerValue)
-            result.text = formatted
-            input = formatted
+            val value = CalculatorEngine.evaluate(input, angleMode)
+            answer = value
+            result.text = formatResult(value)
             justEvaluated = true
-            shiftEnabled = false
+            saveHistory(input, result.text.toString())
         } catch (error: Exception) {
             result.text = "Math Error"
-            expression.text = error.message ?: "Check expression"
+            modeLabel.text = error.message ?: "Check expression"
         }
     }
 
-    private fun show(value: String) { result.text = value }
+    private fun formatResult(value: Double): String {
+        if (abs(value) < 1e12) {
+            val rational = rationalString(value)
+            if (rational != null) return rational
+        }
+        return formatter.format(value)
+    }
+
+    private fun rationalString(value: Double): String? {
+        for (denominator in 1L..10000L) {
+            val numerator = (value * denominator).roundToLong()
+            val candidate = numerator.toDouble() / denominator
+            if (abs(candidate - value) <= 1e-10 * maxOf(1.0, abs(value))) {
+                return if (denominator == 1L) numerator.toString() else "$numerator/$denominator"
+            }
+        }
+        return null
+    }
+
+    private fun saveHistory(expression: String, output: String) {
+        if (expression.isBlank()) return
+        val prefs = getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE)
+        val old = prefs.getString("history", "").orEmpty()
+            .lineSequence().filter { it.isNotBlank() }.toList()
+        val entry = expression.replace("\n", " ") + "\t" + output.replace("\n", " ")
+        val updated = (listOf(entry) + old.filterNot { it == entry }).take(30)
+        prefs.edit().putString("history", updated.joinToString("\n")).apply()
+    }
+
+    private fun showHistory() {
+        val prefs = getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE)
+        val entries = prefs.getString("history", "").orEmpty()
+            .lineSequence().filter { it.contains("\t") }.toList()
+        if (entries.isEmpty()) {
+            AlertDialog.Builder(this).setTitle("Calculation history")
+                .setMessage("No calculations saved yet.")
+                .setPositiveButton("OK", null).show()
+            return
+        }
+        val labels = entries.map { entry ->
+            val parts = entry.split("\t", limit = 2)
+            "${parts[0]}   =   ${parts.getOrElse(1) { "" }}"
+        }.toTypedArray()
+        AlertDialog.Builder(this).setTitle("Calculation history")
+            .setItems(labels) { _, which ->
+                val parts = entries[which].split("\t", limit = 2)
+                replaceInput(parts[0], parts[0].length)
+                result.text = parts.getOrElse(1) { "0" }
+                justEvaluated = true
+            }
+            .setNegativeButton("Close", null)
+            .setNeutralButton("Clear") { _, _ ->
+                prefs.edit().remove("history").apply()
+            }
+            .show()
+    }
+
+    private fun refreshDisplay() {
+        modeLabel.text = "${if (shiftEnabled) "SHIFT  •  " else ""}${angleMode.name}   •   SCIENTIFIC"
+        expressionPreview.text = ExpressionDisplay.pretty(input).ifBlank { " " }
+    }
+
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
