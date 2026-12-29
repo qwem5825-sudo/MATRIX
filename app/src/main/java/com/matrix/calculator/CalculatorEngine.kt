@@ -4,8 +4,9 @@ import kotlin.math.*
 
 /** Deterministic local expression evaluator; no eval, reflection, or network access. */
 object CalculatorEngine {
-    fun evaluate(source: String, angleMode: AngleMode = AngleMode.DEG): Double {
-        val parser = Parser(source, angleMode)
+    fun evaluate(source: String, angleMode: AngleMode = AngleMode.DEG, variables: Map<String, Double> = emptyMap()): Double {
+        require(variables.values.all { it.isFinite() }) { "Variables must be finite" }
+        val parser = Parser(source, angleMode, variables)
         val result = parser.parseExpression()
         parser.expectEnd()
         if (!result.isFinite()) throw ArithmeticException("Result is not a finite number")
@@ -14,7 +15,7 @@ object CalculatorEngine {
 
     enum class AngleMode { DEG, RAD }
 
-    private class Parser(private val input: String, private val angleMode: AngleMode) {
+    private class Parser(private val input: String, private val angleMode: AngleMode, private val variables: Map<String, Double>) {
         private var position = 0
         private fun skipSpaces() { while (position < input.length && input[position].isWhitespace()) position++ }
         private fun peek(): Char? { skipSpaces(); return input.getOrNull(position) }
@@ -69,6 +70,7 @@ object CalculatorEngine {
                 val name = parseName().lowercase()
                 if (name == "pi" || name == "π") return Math.PI
                 if (name == "e") return Math.E
+                variables[name]?.let { return it }
                 val argument = parsePrimary()
                 val radians = if (angleMode == AngleMode.DEG) Math.toRadians(argument) else argument
                 return when (name) {
