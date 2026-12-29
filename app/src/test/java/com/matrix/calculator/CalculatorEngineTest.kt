@@ -14,6 +14,11 @@ class CalculatorEngineTest {
         assertEquals(64.0, CalculatorEngine.evaluate("(2+2)^3"), 1e-10)
     }
 
+    @Test fun appliesUnaryMinusAfterExponentiation() {
+        assertEquals(-4.0, CalculatorEngine.evaluate("-2^2"), 1e-10)
+        assertEquals(0.25, CalculatorEngine.evaluate("2^-2"), 1e-10)
+    }
+
     @Test fun supportsDegreeAndRadianModes() {
         assertEquals(1.0, CalculatorEngine.evaluate("sin(90)", CalculatorEngine.AngleMode.DEG), 1e-10)
         assertEquals(0.0, CalculatorEngine.evaluate("sin(0)", CalculatorEngine.AngleMode.RAD), 1e-10)
