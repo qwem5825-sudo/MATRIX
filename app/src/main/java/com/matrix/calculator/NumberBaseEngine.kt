@@ -25,8 +25,16 @@ object NumberBaseEngine {
             "OR" -> left.or(right)
             "XOR" -> left.xor(right)
             "NOT" -> left.not().and(BigInteger.ONE.shiftLeft(width).subtract(BigInteger.ONE))
-            "SHL" -> left.shiftLeft(right.intValueExact())
-            "SHR" -> left.shiftRight(right.intValueExact())
+            "SHL" -> {
+                val shift = right.intValueExact()
+                require(shift in 0..width) { "Shift amount must be between 0 and the configured bit width" }
+                left.shiftLeft(shift)
+            }
+            "SHR" -> {
+                val shift = right.intValueExact()
+                require(shift in 0..width) { "Shift amount must be between 0 and the configured bit width" }
+                left.shiftRight(shift)
+            }
             else -> throw IllegalArgumentException("Unsupported bitwise operation")
         }
     }
