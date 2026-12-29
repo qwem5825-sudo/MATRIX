@@ -13,6 +13,15 @@ class DataTableEngineTest {
         }
     }
 
+    @Test fun rejectsNonFiniteRangesAndEmptyExpressions() {
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            DataTableEngine.generate("", 0.0, 1.0, 0.1)
+        }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            DataTableEngine.generate("x", Double.NaN, 1.0, 0.1)
+        }
+    }
+
     @Test fun generatesExpressionTablesAndCsv() {
         val rows = DataTableEngine.generate("x^2", -1.0, 1.0, 1.0)
         assertEquals(listOf(1.0,0.0,1.0), rows.map { it.y })

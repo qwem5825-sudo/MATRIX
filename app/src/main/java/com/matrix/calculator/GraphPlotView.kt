@@ -14,7 +14,8 @@ class GraphPlotView(
     private val xMin: Double,
     private val xMax: Double,
     private val yMin: Double,
-    private val yMax: Double
+    private val yMax: Double,
+    private val angleMode: CalculatorEngine.AngleMode = CalculatorEngine.AngleMode.RAD
 ) : View(context) {
     private val grid = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x557A806F; strokeWidth = 1f }
     private val axis = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFB7A16B.toInt(); strokeWidth = 2f }
@@ -50,7 +51,7 @@ class GraphPlotView(
         val samples = 500
         for (i in 0..samples) {
             val x = xMin + (xMax - xMin) * i / samples
-            val y = runCatching { CalculatorEngine.evaluate(expression, CalculatorEngine.AngleMode.RAD, mapOf("x" to x)) }.getOrNull()
+            val y = runCatching { CalculatorEngine.evaluate(expression, angleMode, mapOf("x" to x)) }.getOrNull()
             if (y == null || !y.isFinite() || y < yMin - abs(yMax - yMin) || y > yMax + abs(yMax - yMin)) {
                 active = false
                 continue
@@ -60,7 +61,7 @@ class GraphPlotView(
         }
         canvas.drawPath(path, curve)
         traceX?.let { x ->
-            val y = runCatching { CalculatorEngine.evaluate(expression, CalculatorEngine.AngleMode.RAD, mapOf("x" to x)) }.getOrNull()
+            val y = runCatching { CalculatorEngine.evaluate(expression, angleMode, mapOf("x" to x)) }.getOrNull()
             if (y != null && y.isFinite() && y in yMin..yMax) {
                 canvas.drawCircle(px(x), py(y), 7f, marker)
                 traceLabel?.invoke("x = $x    y = $y")

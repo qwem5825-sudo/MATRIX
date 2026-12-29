@@ -16,6 +16,15 @@ class StatisticsEngineTest {
         assertEquals(2.5, s.thirdQuartile, 1e-10)
     }
 
+    @Test fun rejectsEmptyAndNonFiniteData() {
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            StatisticsEngine.summarize(emptyList())
+        }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            StatisticsEngine.parseList("1,NaN,3")
+        }
+    }
+
     @Test fun computesRegressionAndCombinatorics() {
         val r = StatisticsEngine.regression(listOf(1.0,2.0,3.0), listOf(3.0,5.0,7.0))
         assertEquals(2.0, r.slope, 1e-10)

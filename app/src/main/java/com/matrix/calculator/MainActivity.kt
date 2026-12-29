@@ -656,36 +656,70 @@ class MainActivity : Activity() {
     }
 
     private fun showGraphForm() {
-        showToolForm("GRAPH • f(x)", listOf("f(x), e.g. sin(x) or x^2-4", "X min (default -10)", "X max (default 10)", "Y min (default -10)", "Y max (default 10)")) { v ->
-            val xMin = v[1].ifBlank { "-10" }.toDouble()
-            val xMax = v[2].ifBlank { "10" }.toDouble()
-            val yMin = v[3].ifBlank { "-10" }.toDouble()
-            val yMax = v[4].ifBlank { "10" }.toDouble()
-            require(xMin < xMax && yMin < yMax) { "Minimum must be lower than maximum" }
-            val graph = GraphPlotView(this, v[0], xMin, xMax, yMin, yMax)
-            val readout = TextView(this).apply { setTextColor(gold); textSize = 13f; gravity = Gravity.CENTER; text = "Move the trace slider" }
-            graph.traceLabel = { readout.text = it }
-            val seek = SeekBar(this).apply {
-                max = 1000
-                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                    override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) {
-                        graph.setTrace(xMin + (xMax - xMin) * progress / 1000.0)
-                    }
-                    override fun onStartTrackingTouch(bar: SeekBar?) = Unit
-                    override fun onStopTrackingTouch(bar: SeekBar?) = Unit
-                })
-            }
-            val content = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(12), dp(8), dp(12), dp(8))
-                addView(graph, LinearLayout.LayoutParams(-1, dp(270)))
-                addView(readout, LinearLayout.LayoutParams(-1, dp(36)))
-                addView(seek, LinearLayout.LayoutParams(-1, dp(42)))
-            }
-            graph.setTrace((xMin + xMax) / 2.0)
-            AlertDialog.Builder(this).setTitle("MATRIX GRAPH").setView(content).setPositiveButton("Close", null).show()
-            "Graph ready"
+        val labels = listOf("f(x), e.g. sin(x) or x^2-4", "X min (default -10)", "X max (default 10)", "Y min (default -10)", "Y max (default 10)")
+        val fields = mutableListOf<EditText>()
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(6), dp(20), dp(4))
         }
+        labels.forEachIndexed { index, label ->
+            val field = EditText(this).apply {
+                hint = label
+                setSingleLine(true)
+                setTextColor(Color.WHITE)
+                setHintTextColor(Color.LTGRAY)
+                textSize = 14f
+                if (index > 0) inputType = android.text.InputType.TYPE_CLASS_NUMBER or
+                    android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL or
+                    android.text.InputType.TYPE_NUMBER_FLAG_SIGNED
+                if (index > 0) setText(listOf("", "-10", "10", "-10", "10")[index])
+            }
+            fields += field
+            content.addView(field, LinearLayout.LayoutParams(-1, dp(50)))
+        }
+        AlertDialog.Builder(this).setTitle("GRAPH • f(x)").setView(ScrollView(this).apply { addView(content) })
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("PLOT") { _, _ ->
+                try {
+                    val expression = fields[0].text.toString().trim()
+                    require(expression.isNotEmpty()) { "Enter a function of x" }
+                    val xMin = fields[1].text.toString().toDouble()
+                    val xMax = fields[2].text.toString().toDouble()
+                    val yMin = fields[3].text.toString().toDouble()
+                    val yMax = fields[4].text.toString().toDouble()
+                    require(listOf(xMin, xMax, yMin, yMax).all { it.isFinite() } &&
+                        xMin < xMax && yMin < yMax) { "Enter finite bounds with each minimum below its maximum" }
+                    val graph = GraphPlotView(this, expression, xMin, xMax, yMin, yMax, angleMode)
+                    val readout = TextView(this).apply {
+                        setTextColor(gold); textSize = 13f; gravity = Gravity.CENTER
+                    }
+                    graph.traceLabel = { readout.text = it }
+                    val seek = SeekBar(this).apply {
+                        max = 1000
+                        setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                            override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) {
+                                graph.setTrace(xMin + (xMax - xMin) * progress / 1000.0)
+                            }
+                            override fun onStartTrackingTouch(bar: SeekBar?) = Unit
+                            override fun onStopTrackingTouch(bar: SeekBar?) = Unit
+                        })
+                    }
+                    val graphContent = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(dp(12), dp(8), dp(12), dp(8))
+                        addView(graph, LinearLayout.LayoutParams(-1, dp(270)))
+                        addView(readout, LinearLayout.LayoutParams(-1, dp(38)))
+                        addView(seek, LinearLayout.LayoutParams(-1, dp(42)))
+                    }
+                    graph.setTrace((xMin + xMax) / 2.0)
+                    AlertDialog.Builder(this).setTitle("MATRIX GRAPH • ${angleMode.name}")
+                        .setView(graphContent).setPositiveButton("Close", null).show()
+                } catch (error: Exception) {
+                    AlertDialog.Builder(this).setTitle("Cannot plot")
+                        .setMessage(error.message ?: "Check the function and bounds")
+                        .setPositiveButton("OK", null).show()
+                }
+            }.show()
     }
 
     private fun showTableForm() {
@@ -730,10 +764,18 @@ class MainActivity : Activity() {
             .setNeutralButton("SUMMARY") { _, _ ->
                 runCatching {
                     val pairs = cells.mapNotNull { (x, y) ->
-                        if (x.text.isBlank() && y.text.isBlank()) null
-                        else x.text.toString().toDouble() to y.text.toString().toDouble()
+                        val xText = x.text.toString().trim()
+                        val yText = y.text.toString().trim()
+                        if (xText.isEmpty() && yText.isEmpty()) null
+                        else {
+                            require(xText.isNotEmpty() && yText.isNotEmpty()) {
+                                "Each data row needs both an X and a Y value"
+                            }
+                            xText.toDouble() to yText.toDouble()
+                        }
                     }
-                    require(pairs.size >= 2) { "Enter at least two paired rows" }
+                    require(pairs.size >= 2) { "Enter at least two complete paired rows" }
+                    require(pairs.all { it.first.isFinite() && it.second.isFinite() }) { "Data values must be finite" }
                     val regression = StatisticsEngine.regression(pairs.map { it.first }, pairs.map { it.second })
                     AlertDialog.Builder(this).setTitle("DATA SUMMARY")
                         .setMessage("Rows = ${pairs.size}\nX mean = ${formatResult(pairs.map { it.first }.average())}\nY mean = ${formatResult(pairs.map { it.second }.average())}\nRegression slope = ${formatResult(regression.slope)}\nR² = ${formatResult(regression.rSquared)}")
@@ -744,7 +786,17 @@ class MainActivity : Activity() {
                 val csv = buildString {
                     append("x,y\r\n")
                     cells.forEach { (x, y) ->
-                        if (x.text.isNotBlank() || y.text.isNotBlank()) append(x.text).append(',').append(y.text).append("\r\n")
+                        val xText = x.text.toString().trim()
+                        val yText = y.text.toString().trim()
+                        if (xText.isNotEmpty() || yText.isNotEmpty()) {
+                            require(xText.isNotEmpty() && yText.isNotEmpty()) {
+                                "Each exported row needs both an X and a Y value"
+                            }
+                            val xv = xText.toDouble()
+                            val yv = yText.toDouble()
+                            require(xv.isFinite() && yv.isFinite()) { "Data values must be finite" }
+                            append(xv).append(',').append(yv).append("\r\n")
+                        }
                     }
                 }
                 requestCsvExport(csv, "MATRIX-data.csv")
