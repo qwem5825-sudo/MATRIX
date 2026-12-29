@@ -13,7 +13,7 @@ class CalculatorFormatterTest {
     }
 
     @Test fun keepsNonRationalDecimalsReadable() {
-        assertEquals("0.3333333333", CalculatorFormatter.format(1.0 / 3.0))
+        assertEquals("1.4142135624", CalculatorFormatter.format(kotlin.math.sqrt(2.0)))
     }
 
     @Test fun rejectsNonFiniteValues() {
