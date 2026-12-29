@@ -118,6 +118,25 @@ object CalculatorEngine {
             val wholeText = input.substring(start, position)
             val whole = wholeText.toDouble()
             val wholeEnd = position
+            if (input.getOrNull(position) == 'e' || input.getOrNull(position) == 'E') {
+                val exponentStart = position
+                position++
+                var exponentSign = 1
+                if (input.getOrNull(position) == '+' || input.getOrNull(position) == '-') {
+                    if (input[position] == '-') exponentSign = -1
+                    position++
+                }
+                val exponentDigitsStart = position
+                while (position < input.length && input[position].isDigit()) position++
+                if (position > exponentDigitsStart) {
+                    val exponent = input.substring(exponentDigitsStart, position).toIntOrNull()
+                        ?: throw ArithmeticException("Scientific exponent is out of range")
+                    val value = whole * 10.0.pow((exponent * exponentSign).toDouble())
+                    if (!value.isFinite()) throw ArithmeticException("Scientific result is not finite")
+                    return value
+                }
+                position = exponentStart
+            }
             if (dot || whole % 1.0 != 0.0) return whole
 
             while (position < input.length && input[position].isWhitespace()) position++
