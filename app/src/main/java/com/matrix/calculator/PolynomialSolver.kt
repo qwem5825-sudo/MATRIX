@@ -2,6 +2,7 @@ package com.matrix.calculator
 
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.pow
 
 /** Finds all distinct real roots of a polynomial (coefficients ordered highest degree first). */
 object PolynomialSolver {
@@ -71,5 +72,5 @@ object PolynomialSolver {
         return coefficients.dropLast(1).mapIndexed { index, value -> value * (degree - index) }
     }
 
-    private fun Double.pow(exponent: Int): Double = kotlin.math.pow(this, exponent.toDouble())
+    private fun Double.pow(exponent: Int): Double = this.pow(exponent.toDouble())
 }
