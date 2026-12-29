@@ -10,7 +10,8 @@ object PolynomialSolver {
         require(coefficients.isNotEmpty()) { "At least one coefficient is required" }
         require(coefficients.all { it.isFinite() }) { "Coefficients must be finite" }
         require(tolerance.isFinite() && tolerance > 0.0) { "Tolerance must be positive" }
-        val scale = coefficients.maxOf { abs(it) }.coerceAtLeast(1.0)
+        val scale = coefficients.maxOf { abs(it) }
+        if (scale == 0.0) return emptyList()
         val trimmed = coefficients.dropWhile { abs(it) <= tolerance * scale }
         if (trimmed.size <= 1) return emptyList()
         require(trimmed.size <= 10) { "Polynomial degree is limited to 9" }
@@ -45,13 +46,13 @@ object PolynomialSolver {
             val fhi = evaluate(normalized, hi)
             if (!flo.isFinite() || !fhi.isFinite() || flo == 0.0 || fhi == 0.0 ||
                 (flo < 0.0) == (fhi < 0.0)) continue
-            repeat(220) {
+            for (iteration in 0 until 220) {
                 val mid = lo + (hi - lo) / 2.0
                 val fm = evaluate(normalized, mid)
                 if (abs(fm) <= tolerance || (hi - lo) <= tolerance * max(1.0, abs(mid))) {
                     lo = mid
                     hi = mid
-                    return@repeat
+                    break
                 }
                 if ((flo < 0.0) != (fm < 0.0)) hi = mid
                 else { lo = mid; flo = fm }
