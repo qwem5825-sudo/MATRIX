@@ -2,7 +2,7 @@ name: MATRIX Android CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, numeric-hardening-1-2 ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
