@@ -167,7 +167,13 @@ class MainActivity : Activity() {
                     performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     when (command) {
                         "MC" -> memory.clear()
-                        "MR" -> insertText(formatter.format(memory.value))
+                        "MR" -> {
+                            val recalled = formatter.format(memory.value)
+                            if (justEvaluated) {
+                                replaceInput(recalled, recalled.length)
+                                justEvaluated = false
+                            } else insertText(recalled)
+                        }
                         "M+" -> memory.add(answer)
                         "M-" -> memory.subtract(answer)
                     }
@@ -265,7 +271,13 @@ class MainActivity : Activity() {
             "DEG" -> angleMode = if (angleMode == CalculatorEngine.AngleMode.DEG)
                 CalculatorEngine.AngleMode.RAD else CalculatorEngine.AngleMode.DEG
             "=" -> calculate()
-            "Ans" -> insertText(formatter.format(answer))
+            "Ans" -> {
+                val recalled = formatter.format(answer)
+                if (justEvaluated) {
+                    replaceInput(recalled, recalled.length)
+                    justEvaluated = false
+                } else insertText(recalled)
+            }
             "sin", "cos", "tan", "ln", "log" -> {
                 val function = if (shifted) mapOf(
                     "sin" to "asin", "cos" to "acos", "tan" to "atan",
@@ -274,12 +286,12 @@ class MainActivity : Activity() {
                 insertTemplate("$function()", function.length + 1)
             }
             "√" -> {
-                insertTemplate("sqrt()", 5)
+                if (shifted) insertTemplate("cbrt()", 5) else insertTemplate("sqrt()", 5)
             }
-            "x²" -> insertTemplate("^()", 2)
+            "x²" -> if (shifted) insertTemplate("^(3)", 2) else insertTemplate("^()", 2)
             "1/x" -> insertTemplate("1/()", 3)
             "a b/c" -> insertTemplate("0 0/0", 2)
-            "π" -> insertText("pi")
+            "π" -> insertText(if (shifted) "e" else "pi")
             "×" -> insertText("*")
             "÷" -> insertText("/")
             "−" -> insertText("-")
