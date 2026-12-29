@@ -50,7 +50,7 @@ class GraphPlotView(
         val samples = 500
         for (i in 0..samples) {
             val x = xMin + (xMax - xMin) * i / samples
-            val y = runCatching { CalculatorEngine.evaluate(expression, variables = mapOf("x" to x)) }.getOrNull()
+            val y = runCatching { CalculatorEngine.evaluate(expression, CalculatorEngine.AngleMode.RAD, mapOf("x" to x)) }.getOrNull()
             if (y == null || !y.isFinite() || y < yMin - abs(yMax - yMin) || y > yMax + abs(yMax - yMin)) {
                 active = false
                 continue
