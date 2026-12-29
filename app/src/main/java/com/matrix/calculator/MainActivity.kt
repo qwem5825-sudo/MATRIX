@@ -415,16 +415,16 @@ class MainActivity : Activity() {
                 when (which) {
                     0 -> showSolverForm("Linear equation", listOf("a", "b")) { v ->
                         when (val s = SolverEngine.solveLinear(v[0].toDouble(), v[1].toDouble())) {
-                            is SolverEngine.LinearSolution.Unique -> "x = \${formatResult(s.x)}"
+                            is SolverEngine.LinearSolution.Unique -> "x = ${formatResult(s.x)}"
                             SolverEngine.LinearSolution.NoSolution -> "No solution"
                             SolverEngine.LinearSolution.InfiniteSolutions -> "Infinitely many solutions"
                         }
                     }
                     1 -> showSolverForm("Quadratic equation", listOf("a", "b", "c")) { v ->
                         when (val s = SolverEngine.solveQuadratic(v[0].toDouble(), v[1].toDouble(), v[2].toDouble())) {
-                            is SolverEngine.QuadraticSolution.TwoReal -> "x₁ = \${formatResult(s.first)}\\nx₂ = \${formatResult(s.second)}"
-                            is SolverEngine.QuadraticSolution.OneReal -> "x = \${formatResult(s.value)}"
-                            is SolverEngine.QuadraticSolution.TwoComplex -> "x = \${formatResult(s.realPart)} ± \${formatResult(s.imaginaryMagnitude)}i"
+                            is SolverEngine.QuadraticSolution.TwoReal -> "x₁ = ${formatResult(s.first)}\nx₂ = ${formatResult(s.second)}"
+                            is SolverEngine.QuadraticSolution.OneReal -> "x = ${formatResult(s.value)}"
+                            is SolverEngine.QuadraticSolution.TwoComplex -> "x = ${formatResult(s.realPart)} ± ${formatResult(s.imaginaryMagnitude)}i"
                             SolverEngine.QuadraticSolution.NoSolution -> "No real solution"
                             SolverEngine.QuadraticSolution.InfiniteSolutions -> "Infinitely many solutions"
                         }
@@ -434,34 +434,34 @@ class MainActivity : Activity() {
                             v[0].toDouble(), v[1].toDouble(), v[2].toDouble(),
                             v[3].toDouble(), v[4].toDouble(), v[5].toDouble()
                         ) ?: return@showSolverForm "No unique solution (dependent or inconsistent system)"
-                        "x = \${formatResult(s.x)}\\ny = \${formatResult(s.y)}"
+                        "x = ${formatResult(s.x)}\ny = ${formatResult(s.y)}"
                     }
                     3 -> showSolverForm("Linear inequality  •  ax + b relation 0", listOf("a", "b", "Relation: <, <=, >, >=")) { v ->
                         val interval = SolverEngine.solveLinearInequality(v[0].toDouble(), v[1].toDouble(), v[2].trim())
                             ?: return@showSolverForm "The inequality is false for every real number"
-                        if (interval.lower == null) "Solution: (-∞, \${formatResult(interval.upper ?: 0.0)}\${if (interval.upperInclusive) "]" else ")"}"
-                        else if (interval.upper == null) "Solution: \${if (interval.lowerInclusive) "[" else "("}\${formatResult(interval.lower)}, ∞)"
-                        else "Solution: \${if (interval.lowerInclusive) "[" else "("}\${formatResult(interval.lower)}, \${formatResult(interval.upper)}\${if (interval.upperInclusive) "]" else ")"}"
+                        if (interval.lower == null) "Solution: (-∞, ${formatResult(interval.upper ?: 0.0)}${if (interval.upperInclusive) "]" else ")"}"
+                        else if (interval.upper == null) "Solution: ${if (interval.lowerInclusive) "[" else "("}${formatResult(interval.lower)}, ∞)"
+                        else "Solution: ${if (interval.lowerInclusive) "[" else "("}${formatResult(interval.lower)}, ${formatResult(interval.upper)}${if (interval.upperInclusive) "]" else ")"}"
                     }
                     4 -> showSolverForm("Polynomial real roots", listOf("Coefficients, highest degree first (e.g. 1,-6,11,-6)")) { v ->
                         val coefficients = v[0].split(",").map { it.trim().toDouble() }
                         val roots = PolynomialSolver.realRoots(coefficients)
                         if (roots.isEmpty()) "No real roots found" else roots.mapIndexed { i, x ->
-                            "x\${i + 1} = \${formatResult(x)}"
-                        }.joinToString("\\n")
+                            "x${i + 1} = ${formatResult(x)}"
+                        }.joinToString("\n")
                     }
                     5 -> showSolverForm("Numerical derivative", listOf("f(x), e.g. x^2", "Evaluate at x")) { v ->
                         val value = CalculusEngine.derivative(v[0], v[1].toDouble(), angleMode)
-                        "f'(\${v[1]}) ≈ \${formatResult(value)}"
+                        "f'(${v[1]}) ≈ ${formatResult(value)}"
                     }
                     6 -> showSolverForm("Numerical limit", listOf("f(x), e.g. (x^2-1)/(x-1)", "Approach x", "Direction: BOTH, LEFT, RIGHT")) { v ->
                         val direction = CalculusEngine.LimitDirection.valueOf(v[2].trim().uppercase())
                         val value = CalculusEngine.limit(v[0], v[1].toDouble(), direction, angleMode)
-                        "Limit ≈ \${formatResult(value)}"
+                        "Limit ≈ ${formatResult(value)}"
                     }
                     7 -> showSolverForm("Definite integral", listOf("f(x), e.g. x^2", "Lower bound", "Upper bound")) { v ->
                         val value = CalculusEngine.integrate(v[0], v[1].toDouble(), v[2].toDouble(), angleMode)
-                        "∫ f(x) dx ≈ \${formatResult(value)}"
+                        "∫ f(x) dx ≈ ${formatResult(value)}"
                     }
                 }
             }
