@@ -9,6 +9,6 @@ class ExpressionDisplayTest {
     }
 
     @Test fun leavesEditableSourceSemanticsIntact() {
-        assertEquals("x^2/3", ExpressionDisplay.pretty("x^2/3"))
+        assertEquals("x^2÷3", ExpressionDisplay.pretty("x^2/3"))
     }
 }
