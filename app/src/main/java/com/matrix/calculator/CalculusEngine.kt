@@ -15,6 +15,9 @@ object CalculusEngine {
     ): Double {
         require(at.isFinite() && step.isFinite() && step > 0.0) { "Invalid derivative input" }
         val h = step * max(1.0, abs(at))
+        require(h.isFinite() && at - h != at && at + h != at) {
+            "Derivative step is outside floating-point precision"
+        }
         val left = evaluate(expression, at - h, angleMode)
         val right = evaluate(expression, at + h, angleMode)
         return finite((right - left) / (2.0 * h))
@@ -80,7 +83,9 @@ object CalculusEngine {
         require(lower.isFinite() && upper.isFinite() && tolerance.isFinite() && tolerance > 0.0) {
             "Invalid integration settings"
         }
-        require(maxIntervals >= 32) { "At least 32 integration intervals are required" }
+        require(maxIntervals in 64..1_048_576) {
+            "Integration interval limit must be between 64 and 1,048,576"
+        }
         if (lower == upper) return 0.0
         if (lower > upper) return -integrate(expression, upper, lower, angleMode, tolerance, maxIntervals)
         var intervals = 32
