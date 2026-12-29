@@ -66,6 +66,15 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         header.addView(brand, LinearLayout.LayoutParams(0, dp(40), 1f))
+        val solverButton = TextView(this).apply {
+            text = "SOLVER"
+            setTextColor(gold)
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            setOnClickListener { showSolverHub() }
+        }
+        header.addView(solverButton, LinearLayout.LayoutParams(-2, dp(40)))
         val historyButton = TextView(this).apply {
             text = "HISTORY  ↗"
             setTextColor(gold)
@@ -207,6 +216,8 @@ class MainActivity : Activity() {
         }
 
     private fun onKey(key: String) {
+        val shifted = shiftEnabled
+        if (key != "SHIFT") shiftEnabled = false
         when (key) {
             "AC" -> {
                 replaceInput("", 0)
@@ -222,12 +233,11 @@ class MainActivity : Activity() {
             "=" -> calculate()
             "Ans" -> insertText(formatter.format(answer))
             "sin", "cos", "tan", "ln", "log" -> {
-                val function = if (shiftEnabled) mapOf(
+                val function = if (shifted) mapOf(
                     "sin" to "asin", "cos" to "acos", "tan" to "atan",
                     "ln" to "exp", "log" to "log"
                 )[key] ?: key else key
                 insertTemplate("$function()", function.length + 1)
-                shiftEnabled = false
             }
             "√" -> {
                 insertTemplate("sqrt()", 5)
@@ -239,7 +249,7 @@ class MainActivity : Activity() {
             "×" -> insertText("*")
             "÷" -> insertText("/")
             "−" -> insertText("-")
-            "±" -> insertText("-")
+            "±" -> toggleSignAtCursor()
             else -> insertText(key)
         }
         refreshDisplay()
@@ -360,6 +370,141 @@ class MainActivity : Activity() {
             .setNegativeButton("Close", null)
             .setNeutralButton("Clear") { _, _ ->
                 prefs.edit().remove("history").apply()
+            }
+            .show()
+    }
+
+    private fun toggleSignAtCursor() {
+        val start = inputField.selectionStart.coerceIn(0, input.length)
+        val end = inputField.selectionEnd.coerceIn(start, input.length)
+        if (start != end) {
+            val selected = input.substring(start, end)
+            val replacement = if (selected.startsWith("-")) selected.drop(1) else "-$selected"
+            replaceInput(input.substring(0, start) + replacement + input.substring(end),
+                start + replacement.length)
+            return
+        }
+        var left = start
+        while (left > 0 && (input[left - 1].isDigit() || input[left - 1] == '.')) left--
+        var right = start
+        while (right < input.length && (input[right].isDigit() || input[right] == '.')) right++
+        if (left == right) {
+            insertText("-")
+            return
+        }
+        val hasUnaryMinus = left > 0 && input[left - 1] == '-' &&
+            (left - 1 == 0 || input[left - 2] in "+-*/^(")
+        if (hasUnaryMinus) replaceInput(input.removeRange(left - 1, left), start - 1)
+        else replaceInput(input.substring(0, left) + "-" + input.substring(left), start + 1)
+    }
+
+    private fun showSolverHub() {
+        val tools = arrayOf(
+            "Linear equation  •  ax + b = 0",
+            "Quadratic equation  •  ax² + bx + c = 0",
+            "2 × 2 linear system",
+            "Linear inequality",
+            "Polynomial real roots (degree ≤ 9)",
+            "Numerical derivative",
+            "Numerical limit",
+            "Definite integral"
+        )
+        AlertDialog.Builder(this)
+            .setTitle("MATRIX SOLVER")
+            .setItems(tools) { _, which ->
+                when (which) {
+                    0 -> showSolverForm("Linear equation", listOf("a", "b")) { v ->
+                        when (val s = SolverEngine.solveLinear(v[0].toDouble(), v[1].toDouble())) {
+                            is SolverEngine.LinearSolution.Unique -> "x = \${formatResult(s.x)}"
+                            SolverEngine.LinearSolution.NoSolution -> "No solution"
+                            SolverEngine.LinearSolution.InfiniteSolutions -> "Infinitely many solutions"
+                        }
+                    }
+                    1 -> showSolverForm("Quadratic equation", listOf("a", "b", "c")) { v ->
+                        when (val s = SolverEngine.solveQuadratic(v[0].toDouble(), v[1].toDouble(), v[2].toDouble())) {
+                            is SolverEngine.QuadraticSolution.TwoReal -> "x₁ = \${formatResult(s.first)}\\nx₂ = \${formatResult(s.second)}"
+                            is SolverEngine.QuadraticSolution.OneReal -> "x = \${formatResult(s.value)}"
+                            is SolverEngine.QuadraticSolution.TwoComplex -> "x = \${formatResult(s.realPart)} ± \${formatResult(s.imaginaryMagnitude)}i"
+                            SolverEngine.QuadraticSolution.NoSolution -> "No real solution"
+                            SolverEngine.QuadraticSolution.InfiniteSolutions -> "Infinitely many solutions"
+                        }
+                    }
+                    2 -> showSolverForm("2 × 2 system", listOf("a (ax + by = e)", "b", "e", "c (cx + dy = f)", "d", "f")) { v ->
+                        val s = SolverEngine.solveSystem2x2(
+                            v[0].toDouble(), v[1].toDouble(), v[2].toDouble(),
+                            v[3].toDouble(), v[4].toDouble(), v[5].toDouble()
+                        ) ?: return@showSolverForm "No unique solution (dependent or inconsistent system)"
+                        "x = \${formatResult(s.x)}\\ny = \${formatResult(s.y)}"
+                    }
+                    3 -> showSolverForm("Linear inequality  •  ax + b relation 0", listOf("a", "b", "Relation: <, <=, >, >=")) { v ->
+                        val interval = SolverEngine.solveLinearInequality(v[0].toDouble(), v[1].toDouble(), v[2].trim())
+                            ?: return@showSolverForm "The inequality is false for every real number"
+                        if (interval.lower == null) "Solution: (-∞, \${formatResult(interval.upper ?: 0.0)}\${if (interval.upperInclusive) "]" else ")"}"
+                        else if (interval.upper == null) "Solution: \${if (interval.lowerInclusive) "[" else "("}\${formatResult(interval.lower)}, ∞)"
+                        else "Solution: \${if (interval.lowerInclusive) "[" else "("}\${formatResult(interval.lower)}, \${formatResult(interval.upper)}\${if (interval.upperInclusive) "]" else ")"}"
+                    }
+                    4 -> showSolverForm("Polynomial real roots", listOf("Coefficients, highest degree first (e.g. 1,-6,11,-6)")) { v ->
+                        val coefficients = v[0].split(",").map { it.trim().toDouble() }
+                        val roots = PolynomialSolver.realRoots(coefficients)
+                        if (roots.isEmpty()) "No real roots found" else roots.mapIndexed { i, x ->
+                            "x\${i + 1} = \${formatResult(x)}"
+                        }.joinToString("\\n")
+                    }
+                    5 -> showSolverForm("Numerical derivative", listOf("f(x), e.g. x^2", "Evaluate at x")) { v ->
+                        val value = CalculusEngine.derivative(v[0], v[1].toDouble(), angleMode)
+                        "f'(\${v[1]}) ≈ \${formatResult(value)}"
+                    }
+                    6 -> showSolverForm("Numerical limit", listOf("f(x), e.g. (x^2-1)/(x-1)", "Approach x", "Direction: BOTH, LEFT, RIGHT")) { v ->
+                        val direction = CalculusEngine.LimitDirection.valueOf(v[2].trim().uppercase())
+                        val value = CalculusEngine.limit(v[0], v[1].toDouble(), direction, angleMode)
+                        "Limit ≈ \${formatResult(value)}"
+                    }
+                    7 -> showSolverForm("Definite integral", listOf("f(x), e.g. x^2", "Lower bound", "Upper bound")) { v ->
+                        val value = CalculusEngine.integrate(v[0], v[1].toDouble(), v[2].toDouble(), angleMode)
+                        "∫ f(x) dx ≈ \${formatResult(value)}"
+                    }
+                }
+            }
+            .setNegativeButton("Close", null)
+            .show()
+    }
+
+    private fun showSolverForm(
+        title: String,
+        labels: List<String>,
+        solve: (List<String>) -> String
+    ) {
+        val fields = mutableListOf<EditText>()
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(8), dp(22), dp(4))
+        }
+        labels.forEach { label ->
+            val field = EditText(this).apply {
+                hint = label
+                singleLine = true
+                textSize = 15f
+                setTextColor(Color.WHITE)
+                setHintTextColor(Color.LTGRAY)
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+            }
+            fields += field
+            content.addView(field, LinearLayout.LayoutParams(-1, dp(52)))
+        }
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(content)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("SOLVE") { _, _ ->
+                try {
+                    val output = solve(fields.map { it.text.toString().trim() })
+                    AlertDialog.Builder(this).setTitle("MATRIX • RESULT")
+                        .setMessage(output).setPositiveButton("OK", null).show()
+                } catch (error: Exception) {
+                    AlertDialog.Builder(this).setTitle("Cannot solve")
+                        .setMessage(error.message ?: "Check the entered values")
+                        .setPositiveButton("OK", null).show()
+                }
             }
             .show()
     }
