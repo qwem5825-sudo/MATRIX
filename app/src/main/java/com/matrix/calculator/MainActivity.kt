@@ -36,6 +36,7 @@ class MainActivity : Activity() {
     private var answer = 0.0
     private var justEvaluated = false
     private var shiftEnabled = false
+    private val memory = MemoryRegister()
     private var angleMode = CalculatorEngine.AngleMode.DEG
     private val formatter = DecimalFormat("0.##########")
 
@@ -43,6 +44,9 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = backgroundColor
         window.navigationBarColor = backgroundColor
+        val storedMemory = getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE)
+            .getString("memory", "0")?.toDoubleOrNull() ?: 0.0
+        if (storedMemory.isFinite()) memory.set(storedMemory)
         buildInterface()
     }
 
@@ -146,6 +150,36 @@ class MainActivity : Activity() {
         screen.addView(inputField, LinearLayout.LayoutParams(-1, dp(48)))
         screen.addView(result, LinearLayout.LayoutParams(-1, dp(52)))
         root.addView(screen, LinearLayout.LayoutParams(-1, 0, 1.0f))
+
+        val memoryRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        listOf("MC", "MR", "M+", "M-").forEach { command ->
+            val memoryButton = TextView(this).apply {
+                text = command
+                gravity = Gravity.CENTER
+                textSize = 11f
+                typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+                setTextColor(gold)
+                background = rounded(Color.rgb(43, 37, 27), Color.rgb(91, 73, 43))
+                setOnClickListener {
+                    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    when (command) {
+                        "MC" -> memory.clear()
+                        "MR" -> insertText(formatter.format(memory.value))
+                        "M+" -> memory.add(answer)
+                        "M-" -> memory.subtract(answer)
+                    }
+                    persistMemory()
+                    refreshDisplay()
+                }
+            }
+            memoryRow.addView(memoryButton, LinearLayout.LayoutParams(0, dp(34), 1f).apply {
+                setMargins(dp(3), dp(2), dp(3), dp(2))
+            })
+        }
+        root.addView(memoryRow, LinearLayout.LayoutParams(-1, dp(38)))
 
         val keys = listOf(
             listOf("SHIFT", "◀", "▶", "DEL", "AC"),
@@ -516,8 +550,14 @@ class MainActivity : Activity() {
             .show()
     }
 
+    private fun persistMemory() {
+        getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE)
+            .edit().putString("memory", memory.value.toString()).apply()
+    }
+
     private fun refreshDisplay() {
-        modeLabel.text = "${if (shiftEnabled) "SHIFT  •  " else ""}${angleMode.name}   •   SCIENTIFIC"
+        val memoryIndicator = if (memory.value != 0.0) "   •   M" else ""
+        modeLabel.text = "${if (shiftEnabled) "SHIFT  •  " else ""}${angleMode.name}   •   SCIENTIFIC$memoryIndicator"
         expressionPreview.text = ExpressionDisplay.pretty(input).ifBlank { " " }
     }
 
