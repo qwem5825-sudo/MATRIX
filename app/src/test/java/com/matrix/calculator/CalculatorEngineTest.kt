@@ -1,0 +1,35 @@
+package com.matrix.calculator
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+
+class CalculatorEngineTest {
+    @Test fun followsOperatorPrecedence() {
+        assertEquals(14.0, CalculatorEngine.evaluate("2+3*4"), 1e-10)
+    }
+
+    @Test fun supportsNestedParenthesesAndRightAssociativePowers() {
+        assertEquals(512.0, CalculatorEngine.evaluate("2^3^2"), 1e-10)
+        assertEquals(64.0, CalculatorEngine.evaluate("(2+2)^3"), 1e-10)
+    }
+
+    @Test fun supportsDegreeAndRadianModes() {
+        assertEquals(1.0, CalculatorEngine.evaluate("sin(90)", CalculatorEngine.AngleMode.DEG), 1e-10)
+        assertEquals(0.0, CalculatorEngine.evaluate("sin(0)", CalculatorEngine.AngleMode.RAD), 1e-10)
+    }
+
+    @Test fun supportsScientificFunctionsAndConstants() {
+        assertEquals(2.0, CalculatorEngine.evaluate("log(100)"), 1e-10)
+        assertEquals(2.0, CalculatorEngine.evaluate("sqrt(4)"), 1e-10)
+        assertEquals(Math.PI, CalculatorEngine.evaluate("pi"), 1e-10)
+    }
+
+    @Test fun rejectsDivisionByZero() {
+        assertThrows(ArithmeticException::class.java) { CalculatorEngine.evaluate("5/0") }
+    }
+
+    @Test fun rejectsTrailingGarbage() {
+        assertThrows(IllegalArgumentException::class.java) { CalculatorEngine.evaluate("2+2abc") }
+    }
+}
