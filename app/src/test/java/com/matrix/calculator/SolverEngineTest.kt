@@ -38,7 +38,8 @@ class SolverEngineTest {
         assertFalse(less.contains(2.0))
         val greater = SolverEngine.solveLinearInequality(-1.0, 3.0, ">=")!!
         assertTrue(greater.contains(3.0))
-        assertFalse(greater.contains(2.0))
+        assertTrue(greater.contains(2.0))
+        assertFalse(greater.contains(4.0))
         assertNull(SolverEngine.solveLinearInequality(0.0, 1.0, "<"))
     }
 
