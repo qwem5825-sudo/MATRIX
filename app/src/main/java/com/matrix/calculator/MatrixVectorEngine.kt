@@ -40,10 +40,13 @@ data class NumericMatrix(val rows: List<List<Double>>) {
         val a = rows.map { it.toMutableList() }.toMutableList()
         var sign = 1.0
         var det = 1.0
+        val matrixScale = rows.flatten().maxOf { kotlin.math.abs(it) }
+        if (matrixScale == 0.0) return 0.0
+        val pivotTolerance = matrixScale * 1e-14
         for (col in 0 until rowCount) {
             var pivot = col
             for (r in col + 1 until rowCount) if (kotlin.math.abs(a[r][col]) > kotlin.math.abs(a[pivot][col])) pivot = r
-            if (kotlin.math.abs(a[pivot][col]) < 1e-14) return 0.0
+            if (kotlin.math.abs(a[pivot][col]) <= pivotTolerance) return 0.0
             if (pivot != col) { val tmp = a[pivot]; a[pivot] = a[col]; a[col] = tmp; sign = -sign }
             val p = a[col][col]
             det *= p
@@ -58,10 +61,13 @@ data class NumericMatrix(val rows: List<List<Double>>) {
     fun inverse(): NumericMatrix {
         require(rowCount == columnCount) { "Inverse requires a square matrix" }
         val n = rowCount
+        val matrixScale = rows.flatten().maxOf { kotlin.math.abs(it) }
+        require(matrixScale > 0.0) { "Matrix is singular and has no inverse" }
+        val pivotTolerance = matrixScale * 1e-14
         val a = List(n) { r -> (rows[r] + List(n) { c -> if (r == c) 1.0 else 0.0 }).toMutableList() }.toMutableList()
         for (col in 0 until n) {
             val pivot = (col until n).maxByOrNull { kotlin.math.abs(a[it][col]) }!!
-            require(kotlin.math.abs(a[pivot][col]) > 1e-14) { "Matrix is singular and has no inverse" }
+            require(kotlin.math.abs(a[pivot][col]) > pivotTolerance) { "Matrix is singular and has no inverse" }
             val tmp = a[pivot]; a[pivot] = a[col]; a[col] = tmp
             val divisor = a[col][col]
             for (c in 0 until 2 * n) a[col][c] /= divisor
