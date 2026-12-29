@@ -7,8 +7,9 @@ object DataTableEngine {
     fun generate(expression: String, start: Double, end: Double, step: Double): List<Row> {
         require(start.isFinite() && end.isFinite() && step.isFinite() && step != 0.0) { "Invalid table range" }
         require((end - start) * step >= 0.0) { "Step moves away from the end value" }
-        val count = kotlin.math.floor((end - start) / step + 1e-10).toInt() + 1
-        require(count in 1..1000) { "A table may contain at most 1000 rows" }
+        val rawCount = kotlin.math.floor((end - start) / step + 1e-10) + 1.0
+        require(rawCount.isFinite() && rawCount in 1.0..1000.0) { "A table may contain at most 1000 rows" }
+        val count = rawCount.toInt()
         return List(count) { index ->
             val x = start + index * step
             Row(x, CalculatorEngine.evaluate(expression, variables = mapOf("x" to x)))
