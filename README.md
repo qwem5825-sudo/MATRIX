@@ -16,7 +16,7 @@ Open this repository in Android Studio with JDK 17 and Android SDK 35, then run 
 The first Gradle build requires internet access to resolve the Android Gradle Plugin. Calculations run locally after installation.
 
 ## Current status
-The repository contains a native Android foundation, tactile calculator shell, and first scientific expression engine. Unit tests and CI build verification are being established. Advanced modes are planned, not yet complete.
+The repository contains a native Android foundation, tactile calculator shell, scientific expression engine, editable cursor-based input, expression templates, mixed-fraction parsing, LCD symbol preview, and local calculation history. Batch 2 is in progress; these additions still require a successful CI build and test run before being called verified. Advanced modes are planned, not yet complete.
 
 ## Roadmap — exactly 10 development batches
 1. Android foundation, tactile calculator shell, expression engine, and basic scientific operations.
