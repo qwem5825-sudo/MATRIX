@@ -25,6 +25,8 @@ class StatisticsEngineTest {
         assertEquals("60", StatisticsEngine.permutations(5,3).toString())
         assertTrue(StatisticsEngine.binomialProbability(4,2,0.5) > 0.37)
         assertEquals(0.6875, StatisticsEngine.binomialCdf(4,2,0.5), 1e-10)
+        assertEquals(1.0, StatisticsEngine.binomialCdf(10,10,0.3), 1e-12)
+        assertEquals(0.0, StatisticsEngine.binomialCdf(10,0,1.0), 1e-12)
         assertEquals(Math.exp(-2.0) * 2.0, StatisticsEngine.poissonProbability(2.0,1), 1e-10)
         assertEquals(0.5, StatisticsEngine.normalCdf(0.0), 1e-7)
         assertEquals(1.0 / kotlin.math.sqrt(2.0 * Math.PI), StatisticsEngine.normalPdf(0.0), 1e-10)
