@@ -81,6 +81,7 @@ object CalculatorEngine {
                     "acos" -> angleResult(acos(argument))
                     "atan" -> angleResult(atan(argument))
                     "sqrt" -> sqrt(argument)
+                    "cbrt" -> cbrt(argument)
                     "ln" -> ln(argument)
                     "log" -> log10(argument)
                     "abs" -> abs(argument)
