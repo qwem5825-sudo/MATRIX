@@ -42,18 +42,22 @@ object CalculusEngine {
             current = when (direction) {
                 LimitDirection.LEFT -> left
                 LimitDirection.RIGHT -> right
-                LimitDirection.BOTH -> {
-                    require(abs(left - right) <= 1e-4 * max(1.0, max(abs(left), abs(right)))) {
-                        "Two-sided limit does not agree"
-                    }
-                    (left + right) / 2.0
-                }
+                LimitDirection.BOTH -> (left + right) / 2.0
             }
-            if (previous.isFinite() && abs(current - previous) <= 1e-8 * max(1.0, abs(current))) {
+            if (direction == LimitDirection.BOTH) {
+                val scale = max(1.0, max(abs(left), abs(right)))
+                if (abs(left - right) <= 1e-7 * scale) return finite(current)
+            } else if (previous.isFinite() &&
+                abs(current - previous) <= 1e-8 * max(1.0, abs(current))) {
                 return finite(current)
             }
             previous = current
             h /= 2.0
+        }
+        if (direction == LimitDirection.BOTH) {
+            require(abs(left - right) <= 1e-4 * max(1.0, max(abs(left), abs(right)))) {
+                "Two-sided limit does not agree"
+            }
         }
         return finite(current)
     }
