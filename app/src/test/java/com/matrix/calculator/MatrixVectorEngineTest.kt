@@ -23,6 +23,13 @@ class MatrixVectorEngineTest {
         }
     }
 
+    @Test fun addsAndSubtractsMatrices() {
+        val a = NumericMatrix.parse("1,2;3,4")
+        val b = NumericMatrix.parse("5,6;7,8")
+        assertEquals(NumericMatrix.parse("6,8;10,12"), a + b)
+        assertEquals(NumericMatrix.parse("-4,-4;-4,-4"), a - b)
+    }
+
     @Test fun computesVectorProductsAndAngles() {
         assertEquals(32.0, VectorEngine.dot(listOf(1.0,2.0,3.0), listOf(4.0,5.0,6.0)), 1e-10)
         assertEquals(listOf(-3.0,6.0,-3.0), VectorEngine.cross(listOf(1.0,2.0,3.0), listOf(4.0,5.0,6.0)))
