@@ -21,4 +21,10 @@ class ComplexNumberEngineTest {
             ComplexNumber(1.0) / ComplexNumber(0.0)
         }
     }
+
+    @Test fun rejectsIntMinimumExponentInsteadOfOverflowingAbsoluteValue() {
+        assertThrows(IllegalArgumentException::class.java) {
+            ComplexNumber(1.0).pow(Int.MIN_VALUE)
+        }
+    }
 }

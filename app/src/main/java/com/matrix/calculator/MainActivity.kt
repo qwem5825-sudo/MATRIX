@@ -758,23 +758,32 @@ class MainActivity : Activity() {
                 }.onFailure { Toast.makeText(this, it.message ?: "Invalid data", Toast.LENGTH_LONG).show() }
             }
             .setPositiveButton("EXPORT CSV") { _, _ ->
-                val csv = buildString {
-                    append("x,y\r\n")
-                    cells.forEach { (x, y) ->
+                runCatching {
+                    val pairs = cells.mapNotNull { (x, y) ->
                         val xText = x.text.toString().trim()
                         val yText = y.text.toString().trim()
-                        if (xText.isNotEmpty() || yText.isNotEmpty()) {
+                        if (xText.isEmpty() && yText.isEmpty()) null
+                        else {
                             require(xText.isNotEmpty() && yText.isNotEmpty()) {
                                 "Each exported row needs both an X and a Y value"
                             }
                             val xv = xText.toDouble()
                             val yv = yText.toDouble()
                             require(xv.isFinite() && yv.isFinite()) { "Data values must be finite" }
-                            append(xv).append(',').append(yv).append("\r\n")
+                            xv to yv
                         }
                     }
+                    require(pairs.isNotEmpty()) { "Enter at least one complete X/Y row before exporting" }
+                    val csv = buildString {
+                        append("x,y\\r\\n")
+                        pairs.forEach { (x, y) ->
+                            append(x).append(',').append(y).append("\\r\\n")
+                        }
+                    }
+                    requestCsvExport(csv, "MATRIX-data.csv")
+                }.onFailure {
+                    Toast.makeText(this, it.message ?: "Invalid data", Toast.LENGTH_LONG).show()
                 }
-                requestCsvExport(csv, "MATRIX-data.csv")
             }.show()
     }
 
