@@ -25,9 +25,10 @@ import android.widget.Toast
 import kotlin.math.abs
 
 class MainActivity : Activity() {
-    private var gold = Color.rgb(215, 177, 92)
-    private var backgroundColor = Color.rgb(12, 14, 18)
-    private var panel = Color.rgb(25, 28, 34)
+    // MATRIX uses a classic scientific-calculator shell and LCD-inspired display.
+    private var gold = Color.rgb(38, 79, 125)
+    private var backgroundColor = Color.rgb(218, 222, 226)
+    private var panel = Color.rgb(239, 241, 243)
     private var lcdInk = Color.rgb(25, 35, 27)
 
     private lateinit var inputField: EditText
@@ -63,15 +64,15 @@ class MainActivity : Activity() {
                 lcdInk = Color.rgb(0, 0, 0)
             }
             "light" -> {
-                gold = Color.rgb(93, 65, 12)
-                backgroundColor = Color.rgb(241, 239, 230)
-                panel = Color.rgb(220, 218, 207)
+                gold = Color.rgb(78, 91, 108)
+                backgroundColor = Color.rgb(244, 242, 235)
+                panel = Color.rgb(229, 228, 221)
                 lcdInk = Color.rgb(20, 30, 22)
             }
             else -> {
-                gold = Color.rgb(215, 177, 92)
-                backgroundColor = Color.rgb(12, 14, 18)
-                panel = Color.rgb(25, 28, 34)
+                gold = Color.rgb(38, 79, 125)
+                backgroundColor = Color.rgb(218, 222, 226)
+                panel = Color.rgb(239, 241, 243)
                 lcdInk = Color.rgb(25, 35, 27)
             }
         }
@@ -81,7 +82,7 @@ class MainActivity : Activity() {
         val largeText = getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE).getBoolean("large_text", false)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(12), dp(14), dp(10))
+            setPadding(dp(10), dp(6), dp(10), dp(6))
             setBackgroundColor(backgroundColor)
         }
 
@@ -90,9 +91,9 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val brand = TextView(this).apply {
-            text = "MATRIX"
-            setTextColor(gold)
-            textSize = 14f
+            text = "MATRIX  •  SCIENTIFIC"
+            setTextColor(Color.rgb(48, 57, 68))
+            textSize = 13f
             letterSpacing = .04f
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             gravity = Gravity.CENTER_VERTICAL
@@ -131,8 +132,8 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.BOTTOM
             setPadding(dp(11), dp(8), dp(11), dp(8))
-            background = rounded(Color.rgb(198, 207, 183), Color.rgb(77, 88, 70))
-            elevation = dp(5).toFloat()
+            background = rounded(Color.rgb(198, 207, 183), Color.rgb(112, 124, 105))
+            elevation = dp(2).toFloat()
         }
         modeLabel = TextView(this).apply {
             text = "DEG   •   SCIENTIFIC   •   MATRIX"
@@ -187,7 +188,9 @@ class MainActivity : Activity() {
         screen.addView(expressionPreview, LinearLayout.LayoutParams(-1, dp(28)))
         screen.addView(inputField, LinearLayout.LayoutParams(-1, dp(48)))
         screen.addView(result, LinearLayout.LayoutParams(-1, dp(52)))
-        root.addView(screen, LinearLayout.LayoutParams(-1, 0, 1.0f))
+        root.addView(screen, LinearLayout.LayoutParams(-1, dp(148)).apply {
+            setMargins(dp(2), dp(2), dp(2), dp(4))
+        })
 
         val memoryRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -199,8 +202,8 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 textSize = 11f
                 typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-                setTextColor(gold)
-                background = rounded(Color.rgb(43, 37, 27), Color.rgb(91, 73, 43))
+                setTextColor(Color.rgb(45, 56, 68))
+                background = rounded(Color.rgb(202, 207, 213), Color.rgb(151, 158, 166))
                 setOnClickListener {
                     if (getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE).getBoolean("haptics", true)) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     when (command) {
@@ -255,12 +258,20 @@ class MainActivity : Activity() {
                     minimumHeight = 0
                     setPadding(dp(1), 0, dp(1), 0)
                     typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-                    setTextColor(if (key == "=") Color.BLACK else if (isCommand) gold else Color.rgb(238, 231, 211))
-                    setBackground(rounded(
-                        if (key == "=") gold else if (isCommand) Color.rgb(66, 53, 34) else panel,
-                        if (key == "=") Color.rgb(242, 214, 145) else Color.rgb(54, 57, 62)
-                    ))
-                    elevation = dp(3).toFloat()
+                    val keyFill = when (key) {
+                        "=" -> Color.rgb(48, 91, 139)
+                        "AC" -> Color.rgb(173, 69, 61)
+                        "SHIFT", "DEL", "DEG" -> Color.rgb(194, 202, 211)
+                        else -> Color.rgb(247, 248, 249)
+                    }
+                    val keyInk = when (key) {
+                        "=", "AC" -> Color.WHITE
+                        "SHIFT", "DEL", "DEG" -> Color.rgb(38, 52, 68)
+                        else -> Color.rgb(34, 43, 53)
+                    }
+                    setTextColor(keyInk)
+                    setBackground(rounded(keyFill, Color.rgb(151, 159, 168)))
+                    elevation = dp(1).toFloat()
                     contentDescription = when (key) {
                         "a b/c" -> "Fraction"
                         "√" -> "Square root"
@@ -280,16 +291,16 @@ class MainActivity : Activity() {
                     }
                 }
                 val lp = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
-                    setMargins(dp(2), dp(3), dp(2), dp(3))
+                    setMargins(dp(2), dp(2), dp(2), dp(2))
                 }
                 line.addView(button, lp)
             }
-            root.addView(line, LinearLayout.LayoutParams(-1, dp(54)))
+            root.addView(line, LinearLayout.LayoutParams(-1, dp(49)))
         }
 
         val footer = TextView(this).apply {
             text = "LOCAL ENGINE  •  OFFLINE  •  ${angleMode.name}"
-            setTextColor(gold)
+            setTextColor(Color.rgb(69, 78, 89))
             textSize = 9f
             letterSpacing = .1f
             gravity = Gravity.CENTER
