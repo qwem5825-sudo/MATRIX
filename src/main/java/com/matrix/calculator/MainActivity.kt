@@ -178,7 +178,7 @@ class MainActivity : Activity() {
                 setTextColor(gold)
                 background = rounded(Color.rgb(43, 37, 27), Color.rgb(91, 73, 43))
                 setOnClickListener {
-                    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    if (getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE).getBoolean("haptics", true)) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     when (command) {
                         "MC" -> memory.clear()
                         "MR" -> {
@@ -514,7 +514,7 @@ class MainActivity : Activity() {
     }
 
     private fun showToolsHub() {
-        val categories = arrayOf("COMPLEX NUMBERS", "MATRICES & VECTORS", "BASE-N & BITWISE", "STATISTICS & PROBABILITY", "GRAPH PLOT & TRACE", "FUNCTION TABLE", "DATA SHEET", "EVERYDAY PROFESSIONAL TOOLS")
+        val categories = arrayOf("COMPLEX NUMBERS", "MATRICES & VECTORS", "BASE-N & BITWISE", "STATISTICS & PROBABILITY", "GRAPH PLOT & TRACE", "FUNCTION TABLE", "DATA SHEET", "EVERYDAY PROFESSIONAL TOOLS", "ENGINEERING & PHYSICS", "PERSONAL WORKFLOW", "SETTINGS & ACCESSIBILITY")
         AlertDialog.Builder(this).setTitle("MATRIX • ADVANCED TOOLS").setItems(categories) { _, which ->
             when (which) {
                 0 -> showComplexHub()
@@ -580,6 +580,145 @@ class MainActivity : Activity() {
                 4 -> showToolForm("Significant figures", listOf("Number", "Significant figures (1–15)")) { v ->
                     "Rounded = ${ProfessionalTools.roundSignificant(v[0], v[1].toInt())}"
                 }
+            }
+        }.setNegativeButton("Close", null).show()
+    }
+
+    private fun showEngineeringHub() {
+        val options = arrayOf(
+            "Ohm's law (solve one unknown)", "Electrical power", "Parallel resistance",
+            "Kinematics (constant acceleration)", "Newton's second law", "Work",
+            "Kinetic energy", "Gravitational potential energy", "Circle", "Sphere",
+            "Cylinder", "Triangle area"
+        )
+        AlertDialog.Builder(this).setTitle("ENGINEERING & PHYSICS").setItems(options) { _, which ->
+            when (which) {
+                0 -> showToolForm("OHM'S LAW • enter two values; leave one blank", listOf("Voltage V (volts)", "Current I (amps)", "Resistance R (ohms)")) { v ->
+                    val r = EngineeringPhysics.ohmsLaw(v[0].toDoubleOrNull(), v[1].toDoubleOrNull(), v[2].toDoubleOrNull())
+                    "Voltage = ${formatResult(r.voltage)} V\nCurrent = ${formatResult(r.current)} A\nResistance = ${formatResult(r.resistance)} Ω"
+                }
+                1 -> showToolForm("Electrical power", listOf("Voltage (V)", "Current (A)")) { v ->
+                    "P = ${formatResult(EngineeringPhysics.electricalPower(v[0].toDouble(), v[1].toDouble()))} W"
+                }
+                2 -> showToolForm("Parallel resistors", listOf("Resistances in ohms (comma separated)")) { v ->
+                    val values = v[0].split(",").map { it.trim().toDouble() }
+                    "Rₚ = ${formatResult(EngineeringPhysics.parallelResistance(*values.toDoubleArray()))} Ω"
+                }
+                3 -> showToolForm("Kinematics • SI units", listOf("Initial velocity u (m/s)", "Acceleration a (m/s²)", "Time t (s)")) { v ->
+                    val r = EngineeringPhysics.kinematics(v[0].toDouble(), v[1].toDouble(), v[2].toDouble())
+                    "Displacement s = ${formatResult(r.displacement)} m\nFinal velocity v = ${formatResult(r.finalVelocity)} m/s"
+                }
+                4 -> showToolForm("Newton's second law", listOf("Mass (kg)", "Acceleration (m/s²)")) { v ->
+                    "Force F = ${formatResult(EngineeringPhysics.force(v[0].toDouble(), v[1].toDouble()))} N"
+                }
+                5 -> showToolForm("Mechanical work", listOf("Force (N)", "Displacement (m)", "Angle to displacement (degrees, default 0)")) { v ->
+                    val angle = v[2].ifBlank { "0" }.toDouble()
+                    "Work W = ${formatResult(EngineeringPhysics.work(v[0].toDouble(), v[1].toDouble(), angle))} J"
+                }
+                6 -> showToolForm("Kinetic energy", listOf("Mass (kg)", "Velocity (m/s)")) { v ->
+                    "KE = ${formatResult(EngineeringPhysics.kineticEnergy(v[0].toDouble(), v[1].toDouble()))} J"
+                }
+                7 -> showToolForm("Gravitational potential energy", listOf("Mass (kg)", "Height (m)", "Gravity (m/s², default 9.80665)")) { v ->
+                    val g = v[2].ifBlank { "9.80665" }.toDouble()
+                    "PE = ${formatResult(EngineeringPhysics.potentialEnergy(v[0].toDouble(), v[1].toDouble(), g))} J"
+                }
+                8 -> showToolForm("Circle geometry", listOf("Radius (m)")) { v ->
+                    val r = EngineeringPhysics.circle(v[0].toDouble())
+                    "Circumference = ${formatResult(r.first)} m\nArea = ${formatResult(r.second)} m²"
+                }
+                9 -> showToolForm("Sphere geometry", listOf("Radius (m)")) { v ->
+                    val r = EngineeringPhysics.sphere(v[0].toDouble())
+                    "Surface area = ${formatResult(r.first)} m²\nVolume = ${formatResult(r.second)} m³"
+                }
+                10 -> showToolForm("Cylinder geometry", listOf("Radius (m)", "Height (m)")) { v ->
+                    val r = EngineeringPhysics.cylinder(v[0].toDouble(), v[1].toDouble())
+                    "Total surface area = ${formatResult(r.first)} m²\nVolume = ${formatResult(r.second)} m³"
+                }
+                11 -> showToolForm("Triangle area", listOf("Base (m)", "Perpendicular height (m)")) { v ->
+                    "Area = ${formatResult(EngineeringPhysics.triangleArea(v[0].toDouble(), v[1].toDouble()))} m²"
+                }
+            }
+        }.setNegativeButton("Close", null).show()
+    }
+
+    private fun showPersonalWorkflowHub() {
+        val options = arrayOf("Named registers • save current answer", "Recall named register", "Delete named register", "Persistent calculation history")
+        AlertDialog.Builder(this).setTitle("PERSONAL WORKFLOW").setItems(options) { _, which ->
+            val prefs = getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE)
+            val registers = prefs.getString("named_registers", "").orEmpty()
+                .lineSequence().filter { it.contains("\\t") }.mapNotNull { line ->
+                    val p = line.split("\\t", limit = 2)
+                    p.getOrNull(0)?.let { name -> name to p.getOrNull(1).orEmpty().toDoubleOrNull() }
+                }.filter { it.second != null }.associate { it.first to it.second!! }.toMutableMap()
+            when (which) {
+                0 -> showToolForm("Save current answer as a named register", listOf("Register name")) { v ->
+                    val name = PersonalWorkflow.normalizeRegisterName(v[0])
+                    PersonalWorkflow.validateRegisterValue(answer)
+                    require(registers.containsKey(name) || registers.size < PersonalWorkflow.MAX_NAMED_REGISTERS) {
+                        "At most ${PersonalWorkflow.MAX_NAMED_REGISTERS} named registers are supported"
+                    }
+                    registers[name] = answer
+                    prefs.edit().putString("named_registers", registers.entries.joinToString("\\n") { "${it.key}\\t${it.value}" }).apply()
+                    "Saved ${name} = ${formatResult(answer)}"
+                }
+                1 -> {
+                    if (registers.isEmpty()) Toast.makeText(this, "No named registers saved", Toast.LENGTH_SHORT).show()
+                    else AlertDialog.Builder(this).setTitle("RECALL REGISTER").setItems(registers.keys.toTypedArray()) { _, index ->
+                        val entry = registers.entries.elementAt(index)
+                        val value = formatResult(entry.value)
+                        replaceInput(value, value.length)
+                        Toast.makeText(this, "${entry.key} recalled", Toast.LENGTH_SHORT).show()
+                    }.setNegativeButton("Close", null).show()
+                }
+                2 -> {
+                    if (registers.isEmpty()) Toast.makeText(this, "No named registers saved", Toast.LENGTH_SHORT).show()
+                    else AlertDialog.Builder(this).setTitle("DELETE REGISTER").setItems(registers.keys.toTypedArray()) { _, index ->
+                        val key = registers.keys.elementAt(index)
+                        registers.remove(key)
+                        prefs.edit().putString("named_registers", registers.entries.joinToString("\\n") { "${it.key}\\t${it.value}" }).apply()
+                    }.setNegativeButton("Close", null).show()
+                }
+                3 -> showHistory()
+            }
+        }.setNegativeButton("Close", null).show()
+    }
+
+    private fun showSettingsHub() {
+        val prefs = getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE)
+        val options = arrayOf(
+            "Theme: ${prefs.getString("theme", "classic")}",
+            "Key haptics: ${if (prefs.getBoolean("haptics", true)) "ON" else "OFF"}",
+            "Large text: ${if (prefs.getBoolean("large_text", false)) "ON" else "OFF"}",
+            "Clear named registers",
+            "About / offline and privacy"
+        )
+        AlertDialog.Builder(this).setTitle("SETTINGS & ACCESSIBILITY").setItems(options) { _, which ->
+            when (which) {
+                0 -> {
+                    val themes = arrayOf("classic", "high-contrast", "light")
+                    AlertDialog.Builder(this).setTitle("Choose theme").setSingleChoiceItems(themes, themes.indexOf(prefs.getString("theme", "classic")).coerceAtLeast(0)) { dialog, index ->
+                        prefs.edit().putString("theme", themes[index]).apply()
+                        dialog.dismiss()
+                        Toast.makeText(this, "Theme saved. Reopen MATRIX to apply it.", Toast.LENGTH_LONG).show()
+                    }.setNegativeButton("Cancel", null).show()
+                }
+                1 -> {
+                    val enabled = !prefs.getBoolean("haptics", true)
+                    prefs.edit().putBoolean("haptics", enabled).apply()
+                    Toast.makeText(this, "Key haptics ${if (enabled) "enabled" else "disabled"}", Toast.LENGTH_SHORT).show()
+                }
+                2 -> {
+                    val enabled = !prefs.getBoolean("large_text", false)
+                    prefs.edit().putBoolean("large_text", enabled).apply()
+                    Toast.makeText(this, "Large text ${if (enabled) "enabled" else "disabled"}. Reopen MATRIX to apply.", Toast.LENGTH_LONG).show()
+                }
+                3 -> AlertDialog.Builder(this).setTitle("Clear named registers?")
+                    .setMessage("This does not clear calculation history or the calculator's M memory.")
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("Clear") { _, _ -> prefs.edit().remove("named_registers").apply() }.show()
+                4 -> AlertDialog.Builder(this).setTitle("MATRIX • Offline calculator")
+                    .setMessage("Calculations and saved registers are stored locally on this device. The application manifest requests no INTERNET permission. History and registers can be cleared from the app. Accessibility follows Android system accessibility services; all calculator operations remain available without a network connection.")
+                    .setPositiveButton("OK", null).show()
             }
         }.setNegativeButton("Close", null).show()
     }
