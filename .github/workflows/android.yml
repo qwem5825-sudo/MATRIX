@@ -28,6 +28,12 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Verify offline manifest
+        run: |
+          if grep -q 'android.permission.INTERNET' src/main/AndroidManifest.xml; then
+            echo "Unexpected INTERNET permission in offline calculator"
+            exit 1
+          fi
       - name: Run unit tests and assemble APK
         run: gradle testDebugUnitTest assembleDebug
       - name: Upload debug APK
@@ -35,4 +41,4 @@ jobs:
         with:
           name: MATRIX-debug
           path: build/outputs/apk/debug/*.apk
-          if-no-files-found: warn
+          if-no-files-found: error
