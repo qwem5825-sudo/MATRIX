@@ -1027,9 +1027,9 @@ class MainActivity : Activity() {
                     }
                     require(pairs.isNotEmpty()) { "Enter at least one complete X/Y row before exporting" }
                     val csv = buildString {
-                        append("x,y\\r\n")
+                        append("x,y\r\n")
                         pairs.forEach { (x, y) ->
-                            append(x).append(',').append(y).append("\\r\n")
+                            append(x).append(',').append(y).append("\r\n")
                         }
                     }
                     requestCsvExport(csv, "MATRIX-data.csv")
