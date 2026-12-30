@@ -169,14 +169,14 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        listOf("SHIFT", "ALPHA", "MODE", "ON").forEach { command ->
+        listOf("MC", "MR", "M+", "M-").forEach { command ->
             val memoryButton = TextView(this).apply {
                 text = command
                 gravity = Gravity.CENTER
                 textSize = 11f
                 typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-                setTextColor(Color.rgb(45, 49, 48))
-                background = rounded(Color.rgb(222, 222, 216), Color.rgb(145, 147, 139))
+                setTextColor(gold)
+                background = rounded(Color.rgb(43, 37, 27), Color.rgb(91, 73, 43))
                 setOnClickListener {
                     performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     when (command) {
@@ -202,7 +202,13 @@ class MainActivity : Activity() {
         root.addView(memoryRow, LinearLayout.LayoutParams(-1, dp(38)))
 
         val keys = listOf(
-            undefined
+            listOf("SHIFT", "◀", "▶", "DEL", "AC"),
+            listOf("sin", "cos", "tan", "√", "x²"),
+            listOf("ln", "log", "1/x", "a b/c", "π"),
+            listOf("7", "8", "9", "×", "÷"),
+            listOf("4", "5", "6", "+", "−"),
+            listOf("1", "2", "3", "(", ")"),
+            listOf("±", "0", ".", "Ans", "DEG", "=")
         )
         keys.forEach { row ->
             val line = LinearLayout(this).apply {
