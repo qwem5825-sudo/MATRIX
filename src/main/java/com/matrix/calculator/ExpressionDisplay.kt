@@ -17,7 +17,7 @@ object ExpressionDisplay {
     fun pretty(source: String): String {
         val normalized = source
             .replace("sqrt(", "√(")
-            .replace("pi", "π")
+            .replace(Regex("(?i)(?<![A-Za-z])pi(?![A-Za-z])"), "π")
             .replace("*", "×")
             .replace("-", "−")
         val fractions = Regex("""(?<![A-Za-z0-9.])([0-9]+(?:[.][0-9]+)?)/([0-9]+(?:[.][0-9]+)?)(?![A-Za-z0-9.])""")
@@ -37,7 +37,7 @@ object ExpressionDisplay {
      */
     fun styled(source: String): CharSequence {
         val display = SpannableStringBuilder(pretty(source))
-        val pattern = Regex("""(?<![A-Za-z0-9.])(?:[0-9]+\s+)?([0-9]+)⁄([0-9]+)(?![A-Za-z0-9.])""")
+        val pattern = Regex("""(?<![A-Za-z0-9.])(?:[0-9]+\s+)?([0-9]+(?:[.][0-9]+)?)⁄([0-9]+(?:[.][0-9]+)?)(?![A-Za-z0-9.])""")
         pattern.findAll(display).forEach { match ->
             val start = match.groups[1]!!.range.first
             val end = match.groups[2]!!.range.last + 1
