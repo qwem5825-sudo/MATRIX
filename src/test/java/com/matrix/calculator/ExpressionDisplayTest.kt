@@ -21,6 +21,10 @@ class ExpressionDisplayTest {
         assertEquals("1.5⁄2.5", ExpressionDisplay.pretty("1.5/2.5"))
     }
 
+    @Test fun rendersEnteredFractionTemplateAsStackedFractionToken() {
+        assertEquals("3⁄4", ExpressionDisplay.pretty("(3)/(4)"))
+    }
+
     @Test fun replacesPiOnlyAsACompleteToken() {
         assertEquals("π + spin + π", ExpressionDisplay.pretty("pi + spin + PI"))
     }
