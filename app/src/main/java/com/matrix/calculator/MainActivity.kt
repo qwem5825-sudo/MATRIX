@@ -67,10 +67,10 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val brand = TextView(this).apply {
-            text = "M A T R I X"
+            text = "CASIO  fx-991ES PLUS  •  MATRIX"
             setTextColor(gold)
-            textSize = 18f
-            letterSpacing = .22f
+            textSize = 14f
+            letterSpacing = .04f
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             gravity = Gravity.CENTER_VERTICAL
         }
@@ -107,8 +107,8 @@ class MainActivity : Activity() {
         val screen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.BOTTOM
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = rounded(Color.rgb(205, 211, 190), Color.rgb(75, 87, 67))
+            setPadding(dp(11), dp(8), dp(11), dp(8))
+            background = rounded(Color.rgb(198, 207, 183), Color.rgb(77, 88, 70))
             elevation = dp(5).toFloat()
         }
         modeLabel = TextView(this).apply {
@@ -169,14 +169,14 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        listOf("MC", "MR", "M+", "M-").forEach { command ->
+        listOf("SHIFT", "ALPHA", "MODE", "ON").forEach { command ->
             val memoryButton = TextView(this).apply {
                 text = command
                 gravity = Gravity.CENTER
                 textSize = 11f
                 typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-                setTextColor(gold)
-                background = rounded(Color.rgb(43, 37, 27), Color.rgb(91, 73, 43))
+                setTextColor(Color.rgb(45, 49, 48))
+                background = rounded(Color.rgb(222, 222, 216), Color.rgb(145, 147, 139))
                 setOnClickListener {
                     performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     when (command) {
@@ -202,13 +202,7 @@ class MainActivity : Activity() {
         root.addView(memoryRow, LinearLayout.LayoutParams(-1, dp(38)))
 
         val keys = listOf(
-            listOf("SHIFT", "◀", "▶", "DEL", "AC"),
-            listOf("sin", "cos", "tan", "√", "x²"),
-            listOf("ln", "log", "1/x", "a b/c", "π"),
-            listOf("7", "8", "9", "×", "÷"),
-            listOf("4", "5", "6", "+", "−"),
-            listOf("1", "2", "3", "(", ")"),
-            listOf("±", "0", ".", "Ans", "DEG", "=")
+            undefined
         )
         keys.forEach { row ->
             val line = LinearLayout(this).apply {
@@ -251,7 +245,7 @@ class MainActivity : Activity() {
         }
 
         val footer = TextView(this).apply {
-            text = "LOCAL ENGINE  •  OFFLINE  •  ${angleMode.name}"
+            text = "MATRIX  •  SCIENTIFIC CALCULATOR  •  OFFLINE"
             setTextColor(gold)
             textSize = 9f
             letterSpacing = .1f
@@ -265,7 +259,7 @@ class MainActivity : Activity() {
     private fun rounded(fill: Int, stroke: Int): GradientDrawable =
         GradientDrawable().apply {
             setColor(fill)
-            cornerRadius = dp(11).toFloat()
+            cornerRadius = dp(6).toFloat()
             setStroke(dp(1), stroke)
         }
 
