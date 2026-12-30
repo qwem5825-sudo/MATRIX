@@ -67,10 +67,10 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val brand = TextView(this).apply {
-            text = "M A T R I X"
+            text = "CASIO  fx-991ES PLUS  •  MATRIX"
             setTextColor(gold)
-            textSize = 18f
-            letterSpacing = .22f
+            textSize = 14f
+            letterSpacing = .04f
             typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             gravity = Gravity.CENTER_VERTICAL
         }
@@ -107,8 +107,8 @@ class MainActivity : Activity() {
         val screen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.BOTTOM
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = rounded(Color.rgb(205, 211, 190), Color.rgb(75, 87, 67))
+            setPadding(dp(11), dp(8), dp(11), dp(8))
+            background = rounded(Color.rgb(198, 207, 183), Color.rgb(77, 88, 70))
             elevation = dp(5).toFloat()
         }
         modeLabel = TextView(this).apply {
@@ -265,7 +265,7 @@ class MainActivity : Activity() {
     private fun rounded(fill: Int, stroke: Int): GradientDrawable =
         GradientDrawable().apply {
             setColor(fill)
-            cornerRadius = dp(11).toFloat()
+            cornerRadius = dp(6).toFloat()
             setStroke(dp(1), stroke)
         }
 
