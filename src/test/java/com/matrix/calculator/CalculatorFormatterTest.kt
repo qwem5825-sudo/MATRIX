@@ -21,6 +21,11 @@ class CalculatorFormatterTest {
         assertEquals("1E12", CalculatorFormatter.format(1e12))
     }
 
+    @Test fun scientificNotationRoundTripsThroughExpressionEngine() {
+        assertEquals(1e-12, CalculatorEngine.evaluate(CalculatorFormatter.format(1e-12)), 1e-24)
+        assertEquals(1e12, CalculatorEngine.evaluate(CalculatorFormatter.format(1e12)), 1e-2)
+    }
+
     @Test fun normalizesNegativeZero() {
         assertEquals("0", CalculatorFormatter.format(-0.0))
     }
