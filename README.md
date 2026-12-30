@@ -15,12 +15,12 @@ MATRIX is an offline-first scientific calculator for Android, built around a tac
 ## Build
 Use JDK 17, Android SDK 35 and Gradle 8.9:
 
-    gradle testDebugUnitTest assembleDebug
+    gradle testDebugUnitTest assembleDebug assembleRelease
 
-Debug APK output: `build/outputs/apk/debug/`.
+Debug APK output: `build/outputs/apk/debug/`.\n\nRelease APK output: `build/outputs/apk/release/` (unsigned unless a release signing configuration is supplied). CI publishes separate debug and unsigned-release artifacts.
 
 ## Delivery status
-Batches 7–9 have initial implementations connected to the TOOLS hub. Batch 10 release hardening and stage 11 completion are tracked in `docs/RELEASE-CHECKLIST.md`. CI verifies unit tests, APK assembly, offline manifest policy and artifact upload. A green CI run does not replace physical-device, visual, TalkBack or offline-hardware testing.
+Batches 1–10 have calculator engines and tool entry points with automated unit coverage. The main calculator screen uses a compact, classic scientific-calculator shell with an LCD-style display, tactile keypad styling and scroll support for smaller screens. CI builds debug and unsigned release APKs, runs unit tests, verifies the offline manifest and uploads both artifacts. A green CI run does not replace physical-device, visual, TalkBack or offline-hardware testing. See `docs/RELEASE-CHECKLIST.md` before treating this project as production-ready.
 
 ## Android project layout
 The repository intentionally uses a single-root Android application module: `settings.gradle.kts` and the root `build.gradle.kts` configure the app, with production sources in `src/main` and unit tests in `src/test`. There is no included `:app` Gradle module. Duplicate legacy Kotlin sources under `app/src` have been removed to prevent editing or reviewing an inactive copy of the calculator UI.
