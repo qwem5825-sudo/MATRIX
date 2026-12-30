@@ -22,7 +22,6 @@ import android.widget.TextView
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Toast
-import java.text.DecimalFormat
 import kotlin.math.abs
 
 class MainActivity : Activity() {
@@ -42,17 +41,16 @@ class MainActivity : Activity() {
     private var shiftEnabled = false
     private val memory = MemoryRegister()
     private var angleMode = CalculatorEngine.AngleMode.DEG
-    private val formatter = DecimalFormat("0.##########")
     private var pendingCsv: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applySavedTheme()
         window.statusBarColor = backgroundColor
         window.navigationBarColor = backgroundColor
         val storedMemory = getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE)
             .getString("memory", "0")?.toDoubleOrNull() ?: 0.0
         if (storedMemory.isFinite()) memory.set(storedMemory)
-        applySavedTheme()
         buildInterface()
     }
 
@@ -208,7 +206,7 @@ class MainActivity : Activity() {
                     when (command) {
                         "MC" -> memory.clear()
                         "MR" -> {
-                            val recalled = formatter.format(memory.value)
+                            val recalled = CalculatorFormatter.format(memory.value)
                             if (justEvaluated) {
                                 replaceInput(recalled, recalled.length)
                                 justEvaluated = false
@@ -325,7 +323,7 @@ class MainActivity : Activity() {
                 CalculatorEngine.AngleMode.RAD else CalculatorEngine.AngleMode.DEG
             "=" -> calculate()
             "Ans" -> {
-                val recalled = formatter.format(answer)
+                val recalled = CalculatorFormatter.format(answer)
                 if (justEvaluated) {
                     replaceInput(recalled, recalled.length)
                     justEvaluated = false
