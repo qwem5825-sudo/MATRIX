@@ -16,6 +16,15 @@ class CalculatorFormatterTest {
         assertEquals("1.4142135624", CalculatorFormatter.format(kotlin.math.sqrt(2.0)))
     }
 
+    @Test fun formatsVerySmallAndVeryLargeValuesInParserCompatibleScientificNotation() {
+        assertEquals("1E-12", CalculatorFormatter.format(1e-12))
+        assertEquals("1E12", CalculatorFormatter.format(1e12))
+    }
+
+    @Test fun normalizesNegativeZero() {
+        assertEquals("0", CalculatorFormatter.format(-0.0))
+    }
+
     @Test fun rejectsNonFiniteValues() {
         assertThrows(IllegalArgumentException::class.java) {
             CalculatorFormatter.format(Double.NaN)
