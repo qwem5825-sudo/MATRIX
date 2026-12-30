@@ -514,7 +514,7 @@ class MainActivity : Activity() {
     }
 
     private fun showToolsHub() {
-        val categories = arrayOf("COMPLEX NUMBERS", "MATRICES & VECTORS", "BASE-N & BITWISE", "STATISTICS & PROBABILITY", "GRAPH PLOT & TRACE", "FUNCTION TABLE", "DATA SHEET")
+        val categories = arrayOf("COMPLEX NUMBERS", "MATRICES & VECTORS", "BASE-N & BITWISE", "STATISTICS & PROBABILITY", "GRAPH PLOT & TRACE", "FUNCTION TABLE", "DATA SHEET", "EVERYDAY PROFESSIONAL TOOLS")
         AlertDialog.Builder(this).setTitle("MATRIX • ADVANCED TOOLS").setItems(categories) { _, which ->
             when (which) {
                 0 -> showComplexHub()
@@ -524,6 +524,62 @@ class MainActivity : Activity() {
                 4 -> showGraphForm()
                 5 -> showTableForm()
                 6 -> showDataSheet()
+                7 -> showProfessionalToolsHub()
+            }
+        }.setNegativeButton("Close", null).show()
+    }
+
+    private fun showProfessionalToolsHub() {
+        val options = arrayOf("Finance calculator", "Date and time", "Unit conversion", "Scientific constants", "Significant figures")
+        AlertDialog.Builder(this).setTitle("EVERYDAY PROFESSIONAL TOOLS").setItems(options) { _, which ->
+            when (which) {
+                0 -> {
+                    val finance = arrayOf("Simple interest", "Compound amount", "Loan payment")
+                    AlertDialog.Builder(this).setTitle("FINANCE").setItems(finance) { _, operation ->
+                        when (operation) {
+                            0 -> showToolForm("Simple interest", listOf("Principal", "Annual rate (%)", "Years")) { v ->
+                                val r = ProfessionalTools.simpleInterest(v[0].toDouble(), v[1].toDouble(), v[2].toDouble())
+                                "Interest = ${formatResult(r.interest)}\nTotal = ${formatResult(r.total)}"
+                            }
+                            1 -> showToolForm("Compound amount", listOf("Principal", "Annual rate (%)", "Compounds per year", "Years")) { v ->
+                                "Final amount = ${formatResult(ProfessionalTools.compoundAmount(v[0].toDouble(), v[1].toDouble(), v[2].toInt(), v[3].toDouble()))}"
+                            }
+                            2 -> showToolForm("Loan payment", listOf("Loan principal", "Annual rate (%)", "Number of monthly payments")) { v ->
+                                "Monthly payment = ${formatResult(ProfessionalTools.monthlyLoanPayment(v[0].toDouble(), v[1].toDouble(), v[2].toInt()))}"
+                            }
+                        }
+                    }.setNegativeButton("Close", null).show()
+                }
+                1 -> {
+                    val dateOps = arrayOf("Days between dates", "Add days to date")
+                    AlertDialog.Builder(this).setTitle("DATE & TIME").setItems(dateOps) { _, operation ->
+                        if (operation == 0) showToolForm("Days between dates (YYYY-MM-DD)", listOf("Start date", "End date")) { v ->
+                            "Difference = ${ProfessionalTools.daysBetween(v[0], v[1])} days"
+                        } else showToolForm("Add days (YYYY-MM-DD)", listOf("Date", "Days to add")) { v ->
+                            "Result = ${ProfessionalTools.addDays(v[0], v[1].toLong())}"
+                        }
+                    }.setNegativeButton("Close", null).show()
+                }
+                2 -> {
+                    val categories = ProfessionalTools.unitCategories()
+                    AlertDialog.Builder(this).setTitle("UNIT CONVERSION").setItems(categories.toTypedArray()) { _, categoryIndex ->
+                        val category = categories[categoryIndex]
+                        showToolForm(category, listOf("Value", "From unit", "To unit")) { v ->
+                            "${v[0]} ${v[1]} = ${formatResult(ProfessionalTools.convertUnit(v[0].toDouble(), category, v[1], v[2]))} ${v[2]}"
+                        }
+                    }.setNegativeButton("Close", null).show()
+                }
+                3 -> {
+                    val constants = ProfessionalTools.constants()
+                    AlertDialog.Builder(this).setTitle("SCIENTIFIC CONSTANTS").setItems(constants.map { it.first }.toTypedArray()) { _, index ->
+                        val item = constants[index]
+                        AlertDialog.Builder(this).setTitle(item.first).setMessage("${item.second}\n${item.third}")
+                            .setPositiveButton("OK", null).show()
+                    }.setNegativeButton("Close", null).show()
+                }
+                4 -> showToolForm("Significant figures", listOf("Number", "Significant figures (1–15)")) { v ->
+                    "Rounded = ${ProfessionalTools.roundSignificant(v[0], v[1].toInt())}"
+                }
             }
         }.setNegativeButton("Close", null).show()
     }
