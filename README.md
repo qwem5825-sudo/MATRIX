@@ -21,3 +21,6 @@ Debug APK output: `build/outputs/apk/debug/`.
 
 ## Delivery status
 Batches 7–9 have initial implementations connected to the TOOLS hub. Batch 10 release hardening and stage 11 completion are tracked in `docs/RELEASE-CHECKLIST.md`. CI verifies unit tests, APK assembly, offline manifest policy and artifact upload. A green CI run does not replace physical-device, visual, TalkBack or offline-hardware testing.
+
+## Android project layout
+The repository intentionally uses a single-root Android application module: `settings.gradle.kts` and the root `build.gradle.kts` configure the app, with production sources in `src/main` and unit tests in `src/test`. There is no included `:app` Gradle module. Duplicate legacy Kotlin sources under `app/src` have been removed to prevent editing or reviewing an inactive copy of the calculator UI.
