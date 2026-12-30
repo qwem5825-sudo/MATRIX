@@ -92,7 +92,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         val brand = TextView(this).apply {
-            text = "CASIO  fx-991ES PLUS  •  MATRIX"
+            text = "MATRIX"
             setTextColor(gold)
             textSize = 14f
             letterSpacing = .04f
