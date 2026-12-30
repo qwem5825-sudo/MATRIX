@@ -28,6 +28,16 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Verify single Android source set
+        run: |
+          test -f settings.gradle.kts
+          test -f build.gradle.kts
+          test -f src/main/AndroidManifest.xml
+          test -f src/main/java/com/matrix/calculator/MainActivity.kt
+          if [ -d app/src/main/java ] && find app/src/main/java -name '*.kt' -print -quit | grep -q .; then
+            echo "Obsolete duplicate Kotlin sources found under app/src/main/java"
+            exit 1
+          fi
       - name: Verify offline manifest
         run: |
           if grep -q 'android.permission.INTERNET' src/main/AndroidManifest.xml; then
