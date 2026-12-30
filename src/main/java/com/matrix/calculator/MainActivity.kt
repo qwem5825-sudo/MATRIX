@@ -306,7 +306,12 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         root.addView(footer, LinearLayout.LayoutParams(-1, dp(20)))
-        setContentView(root)
+        val calculatorScroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+            addView(root, ScrollView.LayoutParams(-1, -2))
+        }
+        setContentView(calculatorScroll)
         refreshDisplay()
     }
 
