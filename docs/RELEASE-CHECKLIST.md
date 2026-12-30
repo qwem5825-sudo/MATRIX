@@ -3,7 +3,8 @@
 ## Batch 10 — Integration and release
 - [x] Keep the Android manifest free of the INTERNET permission for offline calculation.
 - [x] Disable Android app backup for local calculation history and named registers.
-- [x] Run unit tests and assemble debug and release APKs in GitHub Actions.\n- [x] Upload separate debug and unsigned-release APK artifacts from CI.
+- [x] Run unit tests and assemble debug and release APKs in GitHub Actions.
+- [x] Upload separate debug and unsigned-release APK artifacts from CI.
 - [x] Fail CI if the APK artifact is missing.
 - [ ] Manually verify every calculation engine is reachable from the user interface and produces expected results.
 - [ ] Review numerical edge cases and parser/display integration across all batches.
@@ -13,7 +14,8 @@
 - [ ] Complete user-facing documentation and release notes.
 
 ## Stage 11 — Final completion pass (not a feature batch)
-- [ ] Replace temporary dialog-heavy tool navigation with consistent accessible screens where needed.\n- [x] Apply a compact scientific-calculator shell, LCD panel, tactile key styling and small-screen scrolling to the main screen (physical-device visual review still required).
+- [ ] Replace temporary dialog-heavy tool navigation with consistent accessible screens where needed.
+- [x] Apply a compact scientific-calculator shell, LCD panel, tactile key styling and small-screen scrolling to the main screen (physical-device visual review still required).
 - [ ] Verify real stacked fraction entry/display and CASIO-style LCD/keypad geometry.
 - [ ] Verify all themes and large-text preference on device; verify Android TalkBack navigation.
 - [ ] Verify persistent history, named registers, memory and CSV export across process restarts.
