@@ -358,7 +358,7 @@ class MainActivity : Activity() {
         if (justEvaluated) {
             val first = template.firstOrNull()
             if (first != null && first in listOf('+', '-', '*', '/', '^')) {
-                val previousAnswer = formatter.format(answer)
+                val previousAnswer = CalculatorFormatter.format(answer)
                 replaceInput(previousAnswer, previousAnswer.length)
             } else if (first?.let { it.isDigit() || it == '.' || it.isLetter() } == true) {
                 replaceInput("", 0)
