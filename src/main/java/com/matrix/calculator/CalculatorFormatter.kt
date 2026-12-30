@@ -1,24 +1,33 @@
 package com.matrix.calculator
 
 import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
-/** Consistent finite-result formatting shared by the calculator and solver tools. */
+/** Locale-stable finite-result formatting shared by the calculator and solver tools. */
 object CalculatorFormatter {
-    private val decimal = DecimalFormat("0.##########")
+    private val symbols = DecimalFormatSymbols(Locale.US)
+    private val decimal = DecimalFormat("0.##########", symbols)
+    private val scientific = DecimalFormat("0.##########E0", symbols)
 
     fun format(value: Double): String {
         require(value.isFinite()) { "Cannot format a non-finite result" }
-        if (abs(value) < 1e12) rationalString(value)?.let { return it }
+        if (value == 0.0) return "0"
+        if (abs(value) < 1e-8 || abs(value) >= 1e12) return scientific.format(value)
+        rationalString(value)?.let { return it }
         return decimal.format(value)
     }
 
     private fun rationalString(value: Double): String? {
         for (denominator in 1L..10000L) {
-            val numerator = (value * denominator).roundToLong()
+            val scaled = value * denominator
+            if (!scaled.isFinite() || scaled < Long.MIN_VALUE.toDouble() || scaled > Long.MAX_VALUE.toDouble()) continue
+            val numerator = scaled.roundToLong()
             val candidate = numerator.toDouble() / denominator
-            if (abs(candidate - value) <= 1e-10 * maxOf(1.0, abs(value))) {
+            val tolerance = 1e-10 * maxOf(abs(value), 1e-12)
+            if (abs(candidate - value) <= tolerance) {
                 if (denominator == 1L) return numerator.toString()
                 val sign = if (numerator < 0L) "-" else ""
                 val magnitude = kotlin.math.abs(numerator)
