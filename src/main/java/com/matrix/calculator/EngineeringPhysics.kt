@@ -115,4 +115,37 @@ object EngineeringPhysics {
         require(base >= 0.0 && height >= 0.0) { "Base and height cannot be negative" }
         return result(0.5 * base * height)
     }
+
+    /** Capacitance is in farads, voltage in volts, charge in coulombs and energy in joules. */
+    fun capacitorCharge(capacitanceF: Double, voltageV: Double): Double {
+        finite(capacitanceF, voltageV)
+        require(capacitanceF >= 0.0) { "Capacitance cannot be negative" }
+        return result(capacitanceF * voltageV)
+    }
+
+    fun capacitorEnergy(capacitanceF: Double, voltageV: Double): Double {
+        finite(capacitanceF, voltageV)
+        require(capacitanceF >= 0.0) { "Capacitance cannot be negative" }
+        return result(0.5 * capacitanceF * voltageV.pow(2))
+    }
+
+    fun capacitorsParallel(vararg capacitancesF: Double): Double {
+        require(capacitancesF.size >= 2) { "Enter at least two capacitors" }
+        finite(*capacitancesF)
+        require(capacitancesF.all { it > 0.0 }) { "Every capacitance must be positive" }
+        return result(capacitancesF.sum())
+    }
+
+    fun capacitorsSeries(vararg capacitancesF: Double): Double {
+        require(capacitancesF.size >= 2) { "Enter at least two capacitors" }
+        finite(*capacitancesF)
+        require(capacitancesF.all { it > 0.0 }) { "Every capacitance must be positive" }
+        return result(1.0 / capacitancesF.sumOf { 1.0 / it })
+    }
+
+    fun rcTimeConstant(resistanceOhm: Double, capacitanceF: Double): Double {
+        finite(resistanceOhm, capacitanceF)
+        require(resistanceOhm >= 0.0 && capacitanceF >= 0.0) { "Resistance and capacitance cannot be negative" }
+        return result(resistanceOhm * capacitanceF)
+    }
 }

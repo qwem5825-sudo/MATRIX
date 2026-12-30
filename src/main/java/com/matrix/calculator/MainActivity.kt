@@ -614,7 +614,7 @@ class MainActivity : Activity() {
             "Ohm's law (solve one unknown)", "Electrical power", "Parallel resistance",
             "Kinematics (constant acceleration)", "Newton's second law", "Work",
             "Kinetic energy", "Gravitational potential energy", "Circle", "Sphere",
-            "Cylinder", "Triangle area"
+            "Cylinder", "Triangle area", "Capacitor charge & energy", "Capacitors in parallel", "Capacitors in series", "RC time constant"
         )
         AlertDialog.Builder(this).setTitle("ENGINEERING & PHYSICS").setItems(options) { _, which ->
             when (which) {
@@ -661,6 +661,21 @@ class MainActivity : Activity() {
                 }
                 11 -> showToolForm("Triangle area", listOf("Base (m)", "Perpendicular height (m)")) { v ->
                     "Area = ${formatResult(EngineeringPhysics.triangleArea(v[0].toDouble(), v[1].toDouble()))} m²"
+                }
+                12 -> showToolForm("Capacitor • SI units", listOf("Capacitance (farads)", "Voltage (volts)")) { v ->
+                    val c = v[0].toDouble(); val voltage = v[1].toDouble()
+                    "Charge Q = ${formatResult(EngineeringPhysics.capacitorCharge(c, voltage))} C\nEnergy E = ${formatResult(EngineeringPhysics.capacitorEnergy(c, voltage))} J"
+                }
+                13 -> showToolForm("Capacitors in parallel • farads", listOf("Capacitances (comma separated)")) { v ->
+                    val values = v[0].split(",").map { it.trim().toDouble() }
+                    "Cₚ = ${formatResult(EngineeringPhysics.capacitorsParallel(*values.toDoubleArray()))} F"
+                }
+                14 -> showToolForm("Capacitors in series • farads", listOf("Capacitances (comma separated)")) { v ->
+                    val values = v[0].split(",").map { it.trim().toDouble() }
+                    "Cₛ = ${formatResult(EngineeringPhysics.capacitorsSeries(*values.toDoubleArray()))} F"
+                }
+                15 -> showToolForm("RC time constant", listOf("Resistance (ohms)", "Capacitance (farads)")) { v ->
+                    "τ = ${formatResult(EngineeringPhysics.rcTimeConstant(v[0].toDouble(), v[1].toDouble()))} s"
                 }
             }
         }.setNegativeButton("Close", null).show()

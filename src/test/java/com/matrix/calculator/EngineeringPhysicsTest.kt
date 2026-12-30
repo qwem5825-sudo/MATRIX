@@ -27,6 +27,14 @@ class EngineeringPhysicsTest {
         assertEquals(6.0, EngineeringPhysics.triangleArea(3.0, 4.0), 1e-12)
     }
 
+    @Test fun computesCapacitorAndRcValues() {
+        assertEquals(0.006, EngineeringPhysics.capacitorCharge(0.002, 3.0), 1e-12)
+        assertEquals(0.009, EngineeringPhysics.capacitorEnergy(0.002, 3.0), 1e-12)
+        assertEquals(0.003, EngineeringPhysics.capacitorsParallel(0.001, 0.002), 1e-12)
+        assertEquals(0.0005, EngineeringPhysics.capacitorsSeries(0.001, 0.001), 1e-12)
+        assertEquals(2.0, EngineeringPhysics.rcTimeConstant(1000.0, 0.002), 1e-12)
+    }
+
     @Test fun rejectsInvalidInputs() {
         assertThrows(IllegalArgumentException::class.java) {
             EngineeringPhysics.ohmsLaw(voltage = 10.0)
