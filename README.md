@@ -17,7 +17,9 @@ Use JDK 17, Android SDK 35 and Gradle 8.9:
 
     gradle testDebugUnitTest assembleDebug assembleRelease
 
-Debug APK output: `build/outputs/apk/debug/`.\n\nRelease APK output: `build/outputs/apk/release/` (unsigned unless a release signing configuration is supplied). CI publishes separate debug and unsigned-release artifacts.
+Debug APK output: `build/outputs/apk/debug/`.
+
+Release APK output: `build/outputs/apk/release/` (unsigned unless a release signing configuration is supplied). CI publishes separate debug and unsigned-release artifacts.
 
 ## Delivery status
 Batches 1–10 have calculator engines and tool entry points with automated unit coverage. The main calculator screen uses a compact, classic scientific-calculator shell with an LCD-style display, tactile keypad styling and scroll support for smaller screens. CI builds debug and unsigned release APKs, runs unit tests, verifies the offline manifest and uploads both artifacts. A green CI run does not replace physical-device, visual, TalkBack or offline-hardware testing. See `docs/RELEASE-CHECKLIST.md` before treating this project as production-ready.
