@@ -82,7 +82,7 @@ class MainActivity : Activity() {
         val largeText = getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE).getBoolean("large_text", false)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(10), dp(6), dp(10), dp(6))
+            setPadding(dp(10), statusBarInset(), dp(10), dp(6))
             setBackgroundColor(backgroundColor)
         }
 
@@ -229,7 +229,7 @@ class MainActivity : Activity() {
         root.addView(memoryRow, LinearLayout.LayoutParams(-1, dp(38)))
 
         val keys = listOf(
-            listOf("SHIFT", "◀", "▶", "DEL", "AC"),
+            listOf("SHIFT", "◀", "▶", "MODE", "DEL", "AC"),
             listOf("sin", "cos", "tan", "√", "x²"),
             listOf("ln", "log", "1/x", "a b/c", "π"),
             listOf("7", "8", "9", "×", "÷"),
@@ -243,7 +243,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
             }
             row.forEach { key ->
-                val isCommand = key in listOf("=", "AC", "DEL", "SHIFT", "DEG")
+                val isCommand = key in listOf("=", "AC", "DEL", "SHIFT", "DEG", "MODE")
                 val button = Button(this).apply {
                     text = key
                     isAllCaps = false
@@ -261,12 +261,12 @@ class MainActivity : Activity() {
                     val keyFill = when (key) {
                         "=" -> Color.rgb(48, 91, 139)
                         "AC" -> Color.rgb(173, 69, 61)
-                        "SHIFT", "DEL", "DEG" -> Color.rgb(194, 202, 211)
+                        "SHIFT", "DEL", "DEG", "MODE" -> Color.rgb(194, 202, 211)
                         else -> Color.rgb(247, 248, 249)
                     }
                     val keyInk = when (key) {
                         "=", "AC" -> Color.WHITE
-                        "SHIFT", "DEL", "DEG" -> Color.rgb(38, 52, 68)
+                        "SHIFT", "DEL", "DEG", "MODE" -> Color.rgb(38, 52, 68)
                         else -> Color.rgb(34, 43, 53)
                     }
                     setTextColor(keyInk)
@@ -280,6 +280,7 @@ class MainActivity : Activity() {
                         "◀" -> "Move cursor left"
                         "▶" -> "Move cursor right"
                         "DEG" -> "Angle unit"
+                        "MODE" -> "Open numbered calculator mode menu"
                         else -> key
                     }
                     setOnClickListener {
@@ -335,6 +336,7 @@ class MainActivity : Activity() {
             "◀" -> moveCursor(-1)
             "▶" -> moveCursor(1)
             "SHIFT" -> shiftEnabled = !shiftEnabled
+            "MODE" -> showModeMenu()
             "DEG" -> angleMode = if (angleMode == CalculatorEngine.AngleMode.DEG)
                 CalculatorEngine.AngleMode.RAD else CalculatorEngine.AngleMode.DEG
             "=" -> calculate()
@@ -491,6 +493,51 @@ class MainActivity : Activity() {
             (left - 1 == 0 || input[left - 2] in "+-*/^(")
         if (hasUnaryMinus) replaceInput(input.removeRange(left - 1, left), start - 1)
         else replaceInput(input.substring(0, left) + "-" + input.substring(left), start + 1)
+    }
+
+    /**
+     * Numbered operating-mode menu inspired by classic scientific calculators.
+     * Selecting a numbered row immediately opens that mode's matching MATRIX tool.
+     */
+    private fun showModeMenu() {
+        val modes = arrayOf(
+            "1  COMP       • General calculation",
+            "2  CMPLX      • Complex numbers",
+            "3  STAT       • Statistics",
+            "4  BASE-N     • Number systems",
+            "5  EQN        • Equation solver",
+            "6  MATRIX     • Matrices and vectors",
+            "7  TABLE      • Function table",
+            "8  GRAPH      • Function graph",
+            "9  TOOLS      • Advanced tools"
+        )
+        AlertDialog.Builder(this)
+            .setTitle("MODE  •  Select by number")
+            .setItems(modes) { _, selected ->
+                when (selected) {
+                    0 -> {
+                        modeLabel.text = "${angleMode.name}   •   COMP"
+                        Toast.makeText(this, "COMP mode", Toast.LENGTH_SHORT).show()
+                    }
+                    1 -> showComplexHub()
+                    2 -> showStatisticsHub()
+                    3 -> showBaseHub()
+                    4 -> showSolverHub()
+                    5 -> showMatrixVectorHub()
+                    6 -> showTableForm()
+                    7 -> showGraphForm()
+                    8 -> showToolsHub()
+                }
+                refreshDisplay()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun statusBarInset(): Int {
+        val resourceId = resources.getIdentifier("status_bar_height", "dimen", "android")
+        val systemInset = if (resourceId > 0) resources.getDimensionPixelSize(resourceId) else dp(24)
+        return systemInset + dp(4)
     }
 
     private fun showSolverHub() {
