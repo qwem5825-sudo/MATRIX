@@ -170,6 +170,7 @@ class MainActivity : Activity() {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                     input = s?.toString().orEmpty()
+                    if (s is android.text.Spannable) ExpressionDisplay.applyEditableFractions(s)
                     expressionPreview.text = ExpressionDisplay.styled(input).ifBlank { " " }
                     if (input.isNotEmpty()) justEvaluated = false
                 }
