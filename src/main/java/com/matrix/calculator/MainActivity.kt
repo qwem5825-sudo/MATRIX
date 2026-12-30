@@ -262,8 +262,21 @@ class MainActivity : Activity() {
                         if (key == "=") Color.rgb(242, 214, 145) else Color.rgb(54, 57, 62)
                     ))
                     elevation = dp(3).toFloat()
+                    contentDescription = when (key) {
+                        "a b/c" -> "Fraction"
+                        "√" -> "Square root"
+                        "x²" -> "Power"
+                        "Ans" -> "Previous answer"
+                        "◀" -> "Move cursor left"
+                        "▶" -> "Move cursor right"
+                        "DEG" -> "Angle unit"
+                        else -> key
+                    }
                     setOnClickListener {
-                        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        if (getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE)
+                                .getBoolean("haptics", true)) {
+                            performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        }
                         onKey(key)
                     }
                 }
@@ -329,7 +342,7 @@ class MainActivity : Activity() {
             }
             "x²" -> if (shifted) insertTemplate("^(3)", 2) else insertTemplate("^()", 2)
             "1/x" -> insertTemplate("1/()", 3)
-            "a b/c" -> insertTemplate("0 0/0", 2)
+            "a b/c" -> insertTemplate("()/()", 1)
             "π" -> insertText(if (shifted) "e" else "pi")
             "×" -> insertText("*")
             "÷" -> insertText("/")
@@ -550,6 +563,9 @@ class MainActivity : Activity() {
                 5 -> showTableForm()
                 6 -> showDataSheet()
                 7 -> showProfessionalToolsHub()
+                8 -> showEngineeringHub()
+                9 -> showPersonalWorkflowHub()
+                10 -> showSettingsHub()
             }
         }.setNegativeButton("Close", null).show()
     }
