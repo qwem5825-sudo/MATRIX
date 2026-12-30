@@ -188,7 +188,7 @@ class MainActivity : Activity() {
         screen.addView(expressionPreview, LinearLayout.LayoutParams(-1, dp(28)))
         screen.addView(inputField, LinearLayout.LayoutParams(-1, dp(48)))
         screen.addView(result, LinearLayout.LayoutParams(-1, dp(52)))
-        root.addView(screen, LinearLayout.LayoutParams(-1, dp(148)).apply {
+        root.addView(screen, LinearLayout.LayoutParams(-1, dp(172)).apply {
             setMargins(dp(2), dp(2), dp(2), dp(4))
         })
 
