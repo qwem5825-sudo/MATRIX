@@ -9,7 +9,7 @@ object PersonalWorkflow {
         val name = raw.trim().replace(Regex("\\s+"), " ")
         require(name.isNotEmpty()) { "Register name cannot be empty" }
         require(name.length <= MAX_REGISTER_NAME_LENGTH) { "Register name must be 24 characters or fewer" }
-        require(name.none { it.isISOControl() || it == '\\t' || it == '\\n' }) { "Register name contains unsupported characters" }
+        require(name.none { it.isISOControl() || it == '\t' || it == '\n' }) { "Register name contains unsupported characters" }
         return name
     }
 
