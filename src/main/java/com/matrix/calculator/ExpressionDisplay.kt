@@ -23,7 +23,8 @@ object ExpressionDisplay {
             .replace(Regex("(?i)(?<![A-Za-z])pi(?![A-Za-z])"), "π")
             .replace("*", "×")
             .replace("-", "−")
-        val fractions = plainFraction.replace(normalized) { "${it.groupValues[1]}⁄${it.groupValues[2]}" }
+        val grouped = groupedFraction.replace(normalized) { "${it.groupValues[1]}⁄${it.groupValues[2]}" }
+        val fractions = plainFraction.replace(grouped) { "${it.groupValues[1]}⁄${it.groupValues[2]}" }
         val division = fractions.replace("/", "÷")
         return Regex("""\^\(([^()]*)\)""").replace(division) { match ->
             val exponent = match.groupValues[1]
