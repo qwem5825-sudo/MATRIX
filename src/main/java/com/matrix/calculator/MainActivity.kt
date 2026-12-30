@@ -170,7 +170,7 @@ class MainActivity : Activity() {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                     input = s?.toString().orEmpty()
-                    expressionPreview.text = ExpressionDisplay.pretty(input).ifBlank { " " }
+                    expressionPreview.text = ExpressionDisplay.styled(input).ifBlank { " " }
                     if (input.isNotEmpty()) justEvaluated = false
                 }
                 override fun afterTextChanged(s: Editable?) = Unit
@@ -376,7 +376,7 @@ class MainActivity : Activity() {
         inputField.setText(value)
         inputField.setSelection(cursor.coerceIn(0, value.length))
         input = value
-        expressionPreview.text = ExpressionDisplay.pretty(value).ifBlank { " " }
+        expressionPreview.text = ExpressionDisplay.styled(value).ifBlank { " " }
     }
 
     private fun deleteAtCursor() {
@@ -1135,7 +1135,7 @@ class MainActivity : Activity() {
     private fun refreshDisplay() {
         val memoryIndicator = if (memory.value != 0.0) "   •   M" else ""
         modeLabel.text = "${if (shiftEnabled) "SHIFT  •  " else ""}${angleMode.name}   •   SCIENTIFIC$memoryIndicator"
-        expressionPreview.text = ExpressionDisplay.pretty(input).ifBlank { " " }
+        expressionPreview.text = ExpressionDisplay.styled(input).ifBlank { " " }
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
