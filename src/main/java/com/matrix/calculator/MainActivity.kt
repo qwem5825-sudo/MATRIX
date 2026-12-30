@@ -686,8 +686,8 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this).setTitle("PERSONAL WORKFLOW").setItems(options) { _, which ->
             val prefs = getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE)
             val registers = prefs.getString("named_registers", "").orEmpty()
-                .lineSequence().filter { it.contains("\\t") }.mapNotNull { line ->
-                    val p = line.split("\\t", limit = 2)
+                .lineSequence().filter { it.contains("\t") }.mapNotNull { line ->
+                    val p = line.split("\t", limit = 2)
                     p.getOrNull(0)?.let { name -> name to p.getOrNull(1).orEmpty().toDoubleOrNull() }
                 }.filter { it.second != null }.associate { it.first to it.second!! }.toMutableMap()
             when (which) {
@@ -698,7 +698,7 @@ class MainActivity : Activity() {
                         "At most ${PersonalWorkflow.MAX_NAMED_REGISTERS} named registers are supported"
                     }
                     registers[name] = answer
-                    prefs.edit().putString("named_registers", registers.entries.joinToString("\\n") { "${it.key}\\t${it.value}" }).apply()
+                    prefs.edit().putString("named_registers", registers.entries.joinToString("\n") { "${it.key}\t${it.value}" }).apply()
                     "Saved ${name} = ${formatResult(answer)}"
                 }
                 1 -> {
@@ -715,7 +715,7 @@ class MainActivity : Activity() {
                     else AlertDialog.Builder(this).setTitle("DELETE REGISTER").setItems(registers.keys.toTypedArray()) { _, index ->
                         val key = registers.keys.elementAt(index)
                         registers.remove(key)
-                        prefs.edit().putString("named_registers", registers.entries.joinToString("\\n") { "${it.key}\\t${it.value}" }).apply()
+                        prefs.edit().putString("named_registers", registers.entries.joinToString("\n") { "${it.key}\t${it.value}" }).apply()
                     }.setNegativeButton("Close", null).show()
                 }
                 3 -> showHistory()
@@ -1010,9 +1010,9 @@ class MainActivity : Activity() {
                     }
                     require(pairs.isNotEmpty()) { "Enter at least one complete X/Y row before exporting" }
                     val csv = buildString {
-                        append("x,y\\r\\n")
+                        append("x,y\\r\n")
                         pairs.forEach { (x, y) ->
-                            append(x).append(',').append(y).append("\\r\\n")
+                            append(x).append(',').append(y).append("\\r\n")
                         }
                     }
                     requestCsvExport(csv, "MATRIX-data.csv")
