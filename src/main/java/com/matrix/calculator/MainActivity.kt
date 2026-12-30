@@ -26,10 +26,10 @@ import java.text.DecimalFormat
 import kotlin.math.abs
 
 class MainActivity : Activity() {
-    private val gold = Color.rgb(215, 177, 92)
-    private val backgroundColor = Color.rgb(12, 14, 18)
-    private val panel = Color.rgb(25, 28, 34)
-    private val lcdInk = Color.rgb(25, 35, 27)
+    private var gold = Color.rgb(215, 177, 92)
+    private var backgroundColor = Color.rgb(12, 14, 18)
+    private var panel = Color.rgb(25, 28, 34)
+    private var lcdInk = Color.rgb(25, 35, 27)
 
     private lateinit var inputField: EditText
     private lateinit var expressionPreview: TextView
@@ -52,10 +52,35 @@ class MainActivity : Activity() {
         val storedMemory = getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE)
             .getString("memory", "0")?.toDoubleOrNull() ?: 0.0
         if (storedMemory.isFinite()) memory.set(storedMemory)
+        applySavedTheme()
         buildInterface()
     }
 
+    private fun applySavedTheme() {
+        when (getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE).getString("theme", "classic")) {
+            "high-contrast" -> {
+                gold = Color.rgb(255, 220, 90)
+                backgroundColor = Color.BLACK
+                panel = Color.rgb(20, 20, 20)
+                lcdInk = Color.rgb(0, 0, 0)
+            }
+            "light" -> {
+                gold = Color.rgb(93, 65, 12)
+                backgroundColor = Color.rgb(241, 239, 230)
+                panel = Color.rgb(220, 218, 207)
+                lcdInk = Color.rgb(20, 30, 22)
+            }
+            else -> {
+                gold = Color.rgb(215, 177, 92)
+                backgroundColor = Color.rgb(12, 14, 18)
+                panel = Color.rgb(25, 28, 34)
+                lcdInk = Color.rgb(25, 35, 27)
+            }
+        }
+    }
+
     private fun buildInterface() {
+        val largeText = getSharedPreferences("matrix_calculator", Context.MODE_PRIVATE).getBoolean("large_text", false)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(12), dp(14), dp(10))
@@ -129,7 +154,7 @@ class MainActivity : Activity() {
         inputField = EditText(this).apply {
             setTextColor(lcdInk)
             setHintTextColor(Color.rgb(92, 103, 82))
-            textSize = 23f
+            textSize = if (largeText) 27f else 23f
             typeface = Typeface.MONOSPACE
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
             setSingleLine(true)
@@ -153,7 +178,7 @@ class MainActivity : Activity() {
         }
         result = TextView(this).apply {
             text = "0"
-            textSize = 34f
+            textSize = if (largeText) 40f else 34f
             setTextColor(lcdInk)
             gravity = Gravity.END
             typeface = Typeface.create("sans-serif", Typeface.NORMAL)
