@@ -17,6 +17,14 @@ class ExpressionDisplayTest {
         assertEquals("1⁄2 + 2 3⁄4", ExpressionDisplay.pretty("1/2 + 2 3/4"))
     }
 
+    @Test fun rendersDecimalFractionsWithoutLosingDigits() {
+        assertEquals("1.5⁄2.5", ExpressionDisplay.pretty("1.5/2.5"))
+    }
+
+    @Test fun replacesPiOnlyAsACompleteToken() {
+        assertEquals("π + spin + π", ExpressionDisplay.pretty("pi + spin + PI"))
+    }
+
     @Test fun preservesComplexExponentTemplates() {
         assertEquals("x^(n+1)", ExpressionDisplay.pretty("x^(n+1)"))
     }
