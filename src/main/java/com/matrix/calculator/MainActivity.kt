@@ -309,7 +309,7 @@ class MainActivity : Activity() {
         val calculatorScroll = ScrollView(this).apply {
             isFillViewport = true
             clipToPadding = false
-            addView(root, ScrollView.LayoutParams(-1, -2))
+            addView(root)
         }
         setContentView(calculatorScroll)
         refreshDisplay()
