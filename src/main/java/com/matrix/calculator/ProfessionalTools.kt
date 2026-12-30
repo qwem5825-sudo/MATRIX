@@ -62,7 +62,7 @@ object ProfessionalTools {
 
     fun addDays(date: String, days: Long): String {
         require(days in -3_650_000L..3_650_000L) { "Day offset is outside the supported range" }
-        val millis = Math.addExact(parseDate(date), Math.multiplyExact(days, 86_400_000L))
+        val millis = parseDate(date) + days * 86_400_000L
         return SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply {
             timeZone = TimeZone.getTimeZone("UTC")
         }.format(java.util.Date(millis))
